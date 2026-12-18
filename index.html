@@ -47,6 +47,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .sec{background:var(--b);border-radius:18px;padding:8px 14px;font-size:14px}
 .ok{color:#22c55e;font-size:13px;min-height:16px}.ko{color:var(--er);font-size:13px;min-height:16px}
 .av{background-size:cover;background-position:center}
+.av.ph{position:relative;overflow:hidden}
+.av.ph::before{content:'';position:absolute;inset:-12%;background:var(--bg) center/cover;filter:blur(10px)}
+.av.ph::after{content:'';position:absolute;inset:0;background:var(--bg) center/70.7% no-repeat}
 #reglages h2{margin:0 0 10px;font-size:15px;color:var(--gris);font-weight:600}
 .danger{background:var(--b);color:var(--er);border-radius:12px;padding:13px;font-weight:600}
 .avw{position:relative;display:inline-block;flex:none;line-height:0}
@@ -251,7 +254,7 @@ function avatar(nom, px, id){
   const w = document.createElement('span'); w.className = 'avw'; w.dataset.uid = id || '';
   const a = document.createElement('span'); a.className = 'av'; a.style.cssText = `width:${px}px;height:${px}px;font-size:${px*0.42}px;background:${couleur(nom)}`;
   a.textContent = [...nom][0].toUpperCase();
-  if (id && photos[id]) { a.style.backgroundImage = 'url("' + photos[id] + '")'; a.textContent = ''; }
+  if (id && photos[id]) { a.classList.add('ph'); a.style.setProperty('--bg', 'url("' + photos[id] + '")'); a.textContent = ''; }
   const p = document.createElement('span'); p.className = 'pt'; p.hidden = !(id && enLigne.has(id));
   w.append(a, p); return w;
 }
@@ -454,15 +457,16 @@ $('photoIn').onchange = async () => {
   const f = $('photoIn').files[0]; $('photoIn').value = '';
   if (!f) return;
   try {
-    const bmp = await createImageBitmap(f), N = 320, c = document.createElement('canvas'); c.width = c.height = N;
+    const bmp = await createImageBitmap(f), N = 512, c = document.createElement('canvas'); c.width = c.height = N;
     const g = c.getContext('2d'), w = bmp.width, h = bmp.height;
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
     // Fonina: ny sary mihitsy ihany, voaboribory amin'ny bika mivaingana
     const m = Math.max(w, h) ? N / Math.max(w, h) : 1, cv = N / Math.min(w, h);
     g.fillStyle = '#888'; g.fillRect(0, 0, N, N);
     try { g.filter = 'blur(14px)'; g.drawImage(bmp, (N - w * cv) / 2, (N - h * cv) / 2, w * cv, h * cv); g.filter = 'none'; } catch (e) {}
     g.drawImage(bmp, (N - w * m) / 2, (N - h * m) / 2, w * m, h * m); // sary manontolo, tsy voakapa
     let url = c.toDataURL('image/jpeg', 0.85);
-    for (const q of [0.75, 0.65, 0.55, 0.45]) if (url.length > 58000) url = c.toDataURL('image/jpeg', q);
+    for (const q of [0.75, 0.65, 0.55, 0.45, 0.35, 0.25]) if (url.length > 58000) url = c.toDataURL('image/jpeg', q);
     const er = await majProfil({ photo: url });
     if (er) return msgKo('profMsg', er.message);
     moi.photo = url; photos[moi.id] = url; profilRendre(); msgOk('profMsg', 'okProfil');
