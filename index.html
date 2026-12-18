@@ -95,6 +95,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .conv .tk.lu{background:#22c55e;border-color:#22c55e;color:#fff}
 .msg.moi{align-self:flex-end;background:var(--a);color:#fff}
 #envoi{padding:10px 12px;align-items:center}
+.msg.img{padding:4px}
+.msg img{display:block;max-width:min(240px,100%);max-height:320px;border-radius:14px;cursor:pointer}
 #envoi .principal{height:40px}
 </style>
 </head>
@@ -157,6 +159,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
   <section class="page" id="chat" hidden>
     <div id="fil" aria-live="polite"></div>
     <form id="envoi">
+      <button type="button" class="ico" id="btnImg" data-al="sary"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/></svg></button>
+      <input id="imgIn" type="file" accept="image/*" hidden>
       <input id="texte" autocomplete="off" maxlength="2000" data-ph="phMsg">
       <button class="principal" data-i="envoyer"></button>
     </form>
@@ -177,7 +181,7 @@ const D = {
     noAcc:'Mbola tsy manana kaonty?', hasAcc:'Efa manana kaonty?',
     phNom:'Anaranao', phTel:'Laharana finday (10 isa)', phMdp:'Tenimiafina (6+ litera)', phRech:'Hikaroka mpikambana…', phMsg:'Soraty ny hafatra…',
     envoyer:'Alefa', noMembers:'Tsy mbola misy mpikambana hafa.', startHint:'Tsindrio ny mpikambana iray eo ambony hanombohana resaka.', noMsg:'Tsy mbola misy hafatra.',
-    reglages:'Fandrindrana', theme:'Lohahevitra', sombre:'Maizina', clair:'Mazava', auto:'Ho azy', langue:'Fiteny', deco:'Hiala', n1:'{nom} dia nandefa hafatra', nN:'{nom} dia nandefa hafatra {n}', g1:'Mpikambana iray dia nandefa hafatra', gN:'Mpikambana dia nandefa hafatra {n}', taille:'Habe fampisehoana', tKely:'Kely', tNorm:'Antonony', tGrand:'Lehibe', tTresGrand:'Lehibe be',
+    reglages:'Fandrindrana', theme:'Lohahevitra', sombre:'Maizina', clair:'Mazava', auto:'Ho azy', langue:'Fiteny', deco:'Hiala', sary:'Sary', errSary:"Tsy lasa ny sary. Jereo raha vita ny SQL Storage ao amin'ny Supabase.", n1:'{nom} dia nandefa hafatra', nN:'{nom} dia nandefa hafatra {n}', g1:'Mpikambana iray dia nandefa hafatra', gN:'Mpikambana dia nandefa hafatra {n}', taille:'Habe fampisehoana', tKely:'Kely', tNorm:'Antonony', tGrand:'Lehibe', tTresGrand:'Lehibe be',
     pleine:"Tonga 150 ny hafatra ao amin'ity resaka ity. Hofafana ve ny resaka mba hanombohana vaovao? Ho voafafa tanteraka ny hafatra, anisan'ny ao amin'ny Supabase.", fafana:'Fafana', tsia:'Tsia', errEff:"Tsy voafafa ao amin'ny Supabase: ampio ny politika DELETE (jereo ny fichier SQL).",
     retour:'Miverina', chercher:'Hikaroka', groupe:'Discu groupe', groupeDesc:"Hitan'ny mpikambana rehetra", telecharger:"Tehirizo ny sary", fermer:'Akatony',
     profil:'Mombamomba', changerPhoto:'Hanova sary', retirerPhoto:'Hanala ny sary', enregistrer:'Tehirizo', securite:'Fiarovana',
@@ -194,7 +198,7 @@ const D = {
     noAcc:'Pas encore de compte ?', hasAcc:'Déjà un compte ?',
     phNom:'Ton nom', phTel:'Numéro de téléphone (10 chiffres)', phMdp:'Mot de passe (6+ caractères)', phRech:'Rechercher un membre…', phMsg:'Écrire un message…',
     envoyer:'Envoyer', noMembers:"Pas encore d'autres membres.", startHint:'Touche un membre ci-dessus pour démarrer une discussion.', noMsg:'Aucun message pour le moment.',
-    reglages:'Paramètres', theme:'Thème', sombre:'Sombre', clair:'Clair', auto:'Auto', langue:'Langue', deco:'Se déconnecter', n1:'{nom} a envoyé un message', nN:'{nom} a envoyé {n} messages', g1:'Un membre a envoyé un message', gN:'Des membres ont envoyé {n} messages', taille:"Taille d'affichage", tKely:'Petite', tNorm:'Normale', tGrand:'Grande', tTresGrand:'Très grande',
+    reglages:'Paramètres', theme:'Thème', sombre:'Sombre', clair:'Clair', auto:'Auto', langue:'Langue', deco:'Se déconnecter', sary:'Photo', errSary:"Envoi de la photo impossible. Vérifie que le SQL Storage a été lancé dans Supabase.", n1:'{nom} a envoyé un message', nN:'{nom} a envoyé {n} messages', g1:'Un membre a envoyé un message', gN:'Des membres ont envoyé {n} messages', taille:"Taille d'affichage", tKely:'Petite', tNorm:'Normale', tGrand:'Grande', tTresGrand:'Très grande',
     pleine:"Cette discussion a atteint 150 messages. Effacer la discussion et en commencer une nouvelle ? Les messages seront supprimés définitivement, y compris dans Supabase.", fafana:'Effacer', tsia:'Non', errEff:"Suppression impossible dans Supabase : ajoute la politique DELETE (voir le fichier SQL).",
     retour:'Retour', chercher:'Rechercher', groupe:'Discussion de groupe', groupeDesc:'Visible par tous les membres', telecharger:"Enregistrer l'image", fermer:'Fermer',
     profil:'Profil', changerPhoto:'Changer la photo', retirerPhoto:'Retirer la photo', enregistrer:'Enregistrer', securite:'Sécurité',
@@ -211,7 +215,7 @@ const D = {
     noAcc:"Don't have an account?", hasAcc:'Already have an account?',
     phNom:'Your name', phTel:'Phone number (10 digits)', phMdp:'Password (6+ characters)', phRech:'Search members…', phMsg:'Write a message…',
     envoyer:'Send', noMembers:'No other members yet.', startHint:'Tap a member above to start a chat.', noMsg:'No messages yet.',
-    reglages:'Settings', theme:'Theme', sombre:'Dark', clair:'Light', auto:'Auto', langue:'Language', deco:'Log out', n1:'{nom} sent a message', nN:'{nom} sent {n} messages', g1:'A member sent a message', gN:'Members sent {n} messages', taille:'Display size', tKely:'Small', tNorm:'Normal', tGrand:'Large', tTresGrand:'Extra large',
+    reglages:'Settings', theme:'Theme', sombre:'Dark', clair:'Light', auto:'Auto', langue:'Language', deco:'Log out', sary:'Photo', errSary:'Could not send the photo. Check that the Storage SQL was run in Supabase.', n1:'{nom} sent a message', nN:'{nom} sent {n} messages', g1:'A member sent a message', gN:'Members sent {n} messages', taille:'Display size', tKely:'Small', tNorm:'Normal', tGrand:'Large', tTresGrand:'Extra large',
     pleine:"This chat has reached 150 messages. Delete the chat and start a new one? Messages will be permanently deleted, including in Supabase.", fafana:'Delete', tsia:'No', errEff:"Could not delete in Supabase: add the DELETE policy (see the SQL file).",
     retour:'Back', chercher:'Search', groupe:'Group chat', groupeDesc:'Visible to all members', telecharger:'Save image', fermer:'Close',
     profil:'Profile', changerPhoto:'Change photo', retirerPhoto:'Remove photo', enregistrer:'Save', securite:'Security',
@@ -339,7 +343,7 @@ async function listeConv(){
     const tx = document.createElement('div'); tx.className = 'tx';
     const nm = document.createElement('b'); nm.textContent = t('groupe');
     const sm = document.createElement('small'); const i = document.createElement('i');
-    i.textContent = dg ? ((dg.de === moi.id ? '' : (noms[dg.de] || '') + ': ') + dg.texte) : t('groupeDesc'); sm.append(i);
+    i.textContent = dg ? ((dg.de === moi.id ? '' : (noms[dg.de] || '') + ': ') + apercu(dg.texte)) : t('groupeDesc'); sm.append(i);
     if (ng) { const bd = document.createElement('span'); bd.className = 'badge'; bd.textContent = ng; sm.prepend(bd); }
     tx.append(nm, sm); b.append(avatar('👥', 56, ''), tx); b.onclick = () => { autre = { ...GROUPE, nom: t('groupe') }; afficher(); }; C.append(b);
   }
@@ -350,7 +354,7 @@ async function listeConv(){
     const tx = document.createElement('div'); tx.className = 'tx';
     const nm = document.createElement('b'); nm.textContent = m.nom;
     const sm = document.createElement('small'); const i = document.createElement('i');
-    i.textContent = d.texte; sm.append(i);
+    i.textContent = apercu(d.texte); sm.append(i);
     if (d.de === moi.id) sm.prepend(tick(d.lu));
     if (n) { const g = document.createElement('span'); g.className = 'badge'; g.textContent = n; sm.prepend(g); }
     tx.append(nm, sm); b.append(avatar(m.nom, 56, m.id), tx); b.onclick = () => { autre = m; afficher(); }; C.append(b);
@@ -366,7 +370,7 @@ async function chargerGroupe(){
   if (error) { fil.textContent = error.message; return; }
   if (data.some(x => !noms[x.de])) { const r = await sb.from('profiles').select('id,nom,photo'); for (const p of (r.data || [])) { noms[p.id] = p.nom; photos[p.id] = p.photo; } }
   for (const x of data) {
-    const d = document.createElement('div'); d.className = 'msg'; d.textContent = x.texte;
+    const d = document.createElement('div'); d.className = 'msg'; remplir(d, x.texte);
     if (x.de === moi.id) { d.classList.add('moi'); fil.append(d); continue; }
     const w = document.createElement('div'); w.className = 'gm';
     const n = document.createElement('span'); n.className = 'exp'; n.textContent = noms[x.de] || '?';
@@ -375,7 +379,7 @@ async function chargerGroupe(){
   if (!data.length) { const p = document.createElement('p'); p.className = 'note'; p.textContent = t('noMsg'); fil.append(p); }
   else store('vusG', String(data[data.length - 1].id));
   fil.scrollTop = fil.scrollHeight;
-  verifierPlein(data.length, 'g', () => sb.from('groupe_messages').delete().not('id', 'is', null).select('id'));
+  verifierPlein(data.length, 'g', () => sb.from('groupe_messages').delete().not('id', 'is', null).select('id'), data);
 }
 
 async function chargerConv(){
@@ -388,14 +392,14 @@ async function chargerConv(){
   if (error) { fil.textContent = error.message; return; }
   for (const x of data) {
     const d = document.createElement('div'); d.className = 'msg' + (x.de === m ? ' moi' : '');
-    d.textContent = x.texte;
+    remplir(d, x.texte);
     if (x.de === m) { const l = document.createElement('div'); l.className = 'ligne'; l.append(d, tick(x.lu)); fil.append(l); }
     else fil.append(d);
   }
   if (!data.length) { const p = document.createElement('p'); p.className = 'note'; p.textContent = t('noMsg'); fil.append(p); }
   else if (data.some(x => x.de === a && !x.lu)) sb.from('messages').update({ lu: true }).eq('a', m).eq('de', a).eq('lu', false).then(() => {});
   fil.scrollTop = fil.scrollHeight;
-  verifierPlein(data.length, 'p:' + a, () => sb.from('messages').delete().or(`and(de.eq.${m},a.eq.${a}),and(de.eq.${a},a.eq.${m})`).select('id'));
+  verifierPlein(data.length, 'p:' + a, () => sb.from('messages').delete().or(`and(de.eq.${m},a.eq.${a}),and(de.eq.${a},a.eq.${m})`).select('id'), data);
 }
 
 const LIMITE = 150, refuse = new Set(); let dlgOuvert = false;
@@ -412,15 +416,31 @@ function dialogue(msg, oui, non){
     sg.append(bn, by); bx.append(p, sg); o.append(bx); document.body.append(o);
   });
 }
-async function verifierPlein(n, cle, effacer){
+const estImg = x => typeof x === 'string' && x.startsWith('IMG:');
+const apercu = x => estImg(x) ? '📷 ' + t('sary') : x;
+function remplir(d, texte){
+  if (!estImg(texte)) { d.textContent = texte; return; }
+  const url = texte.slice(4), im = document.createElement('img');
+  im.loading = 'lazy'; im.alt = ''; im.src = url; im.onclick = () => voirImage(url);
+  d.classList.add('img'); d.append(im);
+}
+function voirImage(url){
+  $('visioImg').src = url; $('visioNom').textContent = '';
+  const a = $('visioDl'); a.removeAttribute('href');
+  fetch(url).then(r => r.blob()).then(b => { const f = new FileReader(); f.onload = () => { a.href = f.result; a.download = 'sary_' + Date.now() + '.jpg'; }; f.readAsDataURL(b); }).catch(() => {});
+  $('visio').hidden = false;
+}
+async function verifierPlein(n, cle, effacer, lignes){
   if (n < LIMITE || dlgOuvert || refuse.has(cle)) return;
   dlgOuvert = true;
   const oui = await dialogue(t('pleine'), t('fafana'), t('tsia'));
   dlgOuvert = false;
   if (!oui) { refuse.add(cle); return; }
   const r = await effacer();
-  if (r.error || !r.data || !r.data.length) { $('fil').textContent = r.error ? r.error.message : t('errEff'); return; }
+  if (r.error || !r.data || !r.data.length) { refuse.add(cle); await dialogue((r.error ? r.error.message + '\n' : '') + t('errEff'), 'OK', t('tsia')); return; }
   refuse.delete(cle);
+  const chemins = (lignes || []).filter(x => estImg(x.texte)).map(x => decodeURIComponent(x.texte.split('/object/public/images/')[1] || '')).filter(Boolean);
+  if (chemins.length) { try { await sb.storage.from('images').remove(chemins); } catch (e) {} }
   if (autre) chargerConv();
 }
 function notif(row, cle, t1, tN){ try { if (window.AndroidApp && moi && row && row.de !== moi.id) window.AndroidApp.notifier(String(cle), t1, tN); } catch (e) {} }
@@ -482,12 +502,33 @@ $('login').onsubmit = async e => {
   } finally { $('go').disabled = !CONFIGURE; }
 };
 
+$('btnImg').onclick = () => { if (autre) $('imgIn').click(); };
+$('imgIn').onchange = async () => {
+  const f = $('imgIn').files[0]; $('imgIn').value = '';
+  if (!f || !autre || !/^image\//.test(f.type)) return;
+  $('btnImg').disabled = true;
+  try {
+    const bmp = await createImageBitmap(f), k = Math.min(1, 1280 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.8));
+    const chemin = moi.id + '/' + Date.now() + '.jpg';
+    const up = await sb.storage.from('images').upload(chemin, blob, { contentType: 'image/jpeg' });
+    if (up.error) throw up.error;
+    const m = 'IMG:' + sb.storage.from('images').getPublicUrl(chemin).data.publicUrl;
+    const { error } = autre.groupe ? await sb.from('groupe_messages').insert({ texte: m }) : await sb.from('messages').insert({ a: autre.id, texte: m });
+    if (error) throw error;
+    refuse.clear(); chargerConv();
+  } catch (e) { await dialogue(t('errSary') + (e && e.message ? '\n' + e.message : ''), 'OK', t('tsia')); }
+  finally { $('btnImg').disabled = false; }
+};
 $('envoi').onsubmit = async e => {
   e.preventDefault();
   const m = $('texte').value.trim(); if (!m || !autre) return;
   $('texte').value = '';
   const { error } = autre.groupe ? await sb.from('groupe_messages').insert({ texte: m }) : await sb.from('messages').insert({ a: autre.id, texte: m });
   if (error) { $('texte').value = m; alert(error.message); return; }
+  refuse.clear();
   chargerConv();
 };
 $('rbtn').onclick = () => { const r = $('rech'); r.hidden = !r.hidden; if (!r.hidden) r.focus(); else { r.value = ''; listeConv(); } };
