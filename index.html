@@ -56,10 +56,14 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .badge{background:var(--badge);color:#fff;border-radius:50%;min-width:20px;height:20px;font-size:12px;display:inline-grid;place-items:center;flex:none;padding:0 5px}
 #fil{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
 .msg{max-width:78%;padding:8px 13px;border-radius:18px;background:var(--b);align-self:flex-start;overflow-wrap:anywhere}
-.tk{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;margin-left:8px;font-size:11px;line-height:1;vertical-align:middle;background:rgba(255,255,255,.3);color:#fff;flex:none}
-.tk.lu{background:#22c55e}
-.conv .tk{margin:0;background:var(--gris)}
-.conv .tk.lu{background:#22c55e}
+.ligne{align-self:flex-end;display:flex;align-items:flex-end;gap:6px;max-width:92%}
+.ligne .msg{max-width:none;min-width:0}
+.tk{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:2px solid var(--a);color:var(--a);flex:none;margin-bottom:2px}
+.tk svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.tk.lu{background:#22c55e;border-color:#22c55e;color:#fff}
+.conv .tk{width:16px;height:16px;border-width:1.5px;margin:0;border-color:var(--gris);color:var(--gris)}
+.conv .tk svg{width:9px;height:9px}
+.conv .tk.lu{background:#22c55e;border-color:#22c55e;color:#fff}
 .msg.moi{align-self:flex-end;background:var(--a);color:#fff}
 #envoi{padding:10px 12px;align-items:center}
 #envoi .principal{height:40px}
@@ -195,7 +199,8 @@ function formulaire(){
   for (const id of ['go','sw','tel','mdp','nom']) $(id).disabled = !CONFIGURE;
 }
 
-let vus = {};
+const CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const tick = lu => { const k = document.createElement('span'); k.className = 'tk' + (lu ? ' lu' : ''); k.innerHTML = CHECK; return k; };
 function avatar(nom, px){
   const a = document.createElement('span'); a.className = 'av'; a.style.cssText = `width:${px}px;height:${px}px;font-size:${px*0.42}px;background:${couleur(nom)}`;
   a.textContent = [...nom][0].toUpperCase(); return a;
@@ -246,7 +251,7 @@ async function listeConv(){
     const nm = document.createElement('b'); nm.textContent = m.nom;
     const sm = document.createElement('small'); const i = document.createElement('i');
     i.textContent = d.texte; sm.append(i);
-    if (d.de === moi.id) { const k = document.createElement('span'); k.className = 'tk' + (d.lu ? ' lu' : ''); k.textContent = '✔'; sm.prepend(k); }
+    if (d.de === moi.id) sm.prepend(tick(d.lu));
     if (n) { const g = document.createElement('span'); g.className = 'badge'; g.textContent = n; sm.prepend(g); }
     tx.append(nm, sm); b.append(avatar(m.nom, 56), tx); b.onclick = () => { autre = m; afficher(); }; C.append(b);
   }
@@ -265,8 +270,8 @@ async function chargerConv(){
   for (const x of data) {
     const d = document.createElement('div'); d.className = 'msg' + (x.de === m ? ' moi' : '');
     d.textContent = x.texte;
-    if (x.de === m) { const k = document.createElement('span'); k.className = 'tk' + (x.lu ? ' lu' : ''); k.textContent = '✔'; d.append(k); }
-    fil.append(d);
+    if (x.de === m) { const l = document.createElement('div'); l.className = 'ligne'; l.append(d, tick(x.lu)); fil.append(l); }
+    else fil.append(d);
   }
   if (!data.length) { const p = document.createElement('p'); p.className = 'note'; p.textContent = t('noMsg'); fil.append(p); }
   else if (data.some(x => x.de === a && !x.lu)) sb.from('messages').update({ lu: true }).eq('a', m).eq('de', a).eq('lu', false).then(() => {});
