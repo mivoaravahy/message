@@ -48,6 +48,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .badge{background:var(--badge);color:#fff;border-radius:50%;min-width:20px;height:20px;font-size:12px;display:inline-grid;place-items:center;flex:none;padding:0 5px}
 #fil{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
 .msg{max-width:78%;padding:8px 13px;border-radius:18px;background:var(--b);align-self:flex-start;overflow-wrap:anywhere}
+.tk{font-size:11px;margin-left:8px;opacity:.75;white-space:nowrap}
+.tk.lu{opacity:1;color:#8affc1;font-weight:700}
 .msg.moi{align-self:flex-end;background:var(--a);color:#fff}
 #envoi{padding:10px 12px;align-items:center}
 #envoi .principal{height:40px}
@@ -143,7 +145,7 @@ async function afficher(){
 async function listeConv(){
   const [pr, ms] = await Promise.all([
     sb.from('profiles').select('id,tel,nom').neq('id', moi.id).order('nom'),
-    sb.from('messages').select('id,de,a,texte').order('id', { ascending: false }).limit(500)
+    sb.from('messages').select('id,de,a,texte,lu').order('id', { ascending: false }).limit(500)
   ]);
   const H = $('histoires'), C = $('convs'); H.textContent = ''; C.textContent = '';
   if (pr.error) { C.textContent = pr.error.message; return; }
@@ -153,7 +155,7 @@ async function listeConv(){
   for (const x of (ms.data || [])) {
     const o = x.de === moi.id ? x.a : x.de;
     if (!dernier[o]) dernier[o] = x;
-    if (x.de === o && x.id > (vus[o] || 0)) nouv[o] = (nouv[o] || 0) + 1;
+    if (x.de === o && !x.lu) nouv[o] = (nouv[o] || 0) + 1;
   }
   for (const m of membres) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'hist';
@@ -168,7 +170,7 @@ async function listeConv(){
     const t = document.createElement('div'); t.className = 'tx';
     const nm = document.createElement('b'); nm.textContent = m.nom;
     const sm = document.createElement('small'); const i = document.createElement('i');
-    i.textContent = (d.de === moi.id ? 'Ianao: ' : '') + d.texte; sm.append(i);
+    i.textContent = (d.de === moi.id ? (d.lu ? '✓✓ ' : '✓ ') : '') + d.texte; sm.append(i);
     if (n) { const g = document.createElement('span'); g.className = 'badge'; g.textContent = n; sm.prepend(g); }
     t.append(nm, sm); b.append(avatar(m.nom, 56), t); b.onclick = () => { autre = m; afficher(); }; C.append(b);
   }
@@ -179,15 +181,17 @@ async function listeConv(){
 async function chargerConv(){
   if (!moi || !autre) return;
   const a = autre.id, m = moi.id;
-  const { data, error } = await sb.from('messages').select('id,de,texte')
+  const { data, error } = await sb.from('messages').select('id,de,texte,lu')
     .or(`and(de.eq.${m},a.eq.${a}),and(de.eq.${a},a.eq.${m})`).order('created_at');
   const fil = $('fil'); fil.textContent = '';
   if (error) { fil.textContent = error.message; return; }
   for (const x of data) {
-    const d = document.createElement('div'); d.className = 'msg' + (x.de === m ? ' moi' : ''); d.textContent = x.texte; fil.append(d);
+    const d = document.createElement('div'); d.className = 'msg' + (x.de === m ? ' moi' : ''); d.textContent = x.texte;
+    if (x.de === m) { const k = document.createElement('span'); k.className = 'tk' + (x.lu ? ' lu' : ''); k.textContent = x.lu ? '✓✓' : '✓'; d.append(k); }
+    fil.append(d);
   }
   if (!data.length) { const p = document.createElement('p'); p.className = 'note'; p.textContent = 'Tsy mbola misy hafatra.'; fil.append(p); }
-  else marquerVu(a, data[data.length - 1].id);
+  else if (data.some(x => x.de === a && !x.lu)) sb.from('messages').update({ lu: true }).eq('a', m).eq('de', a).eq('lu', false).then(() => {});
   fil.scrollTop = fil.scrollHeight;
 }
 
@@ -195,7 +199,9 @@ function ecouter(){
   if (canal) sb.removeChannel(canal);
   canal = sb.channel('hafatra').on('postgres_changes',
     { event: 'INSERT', schema: 'public', table: 'messages', filter: `a=eq.${moi.id}` },
-    p => { if (autre) { if (p.new.de === autre.id) chargerConv(); } else if (moi) listeConv(); }).subscribe();
+    p => { if (autre) { if (p.new.de === autre.id) chargerConv(); } else if (moi) listeConv(); })
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'messages', filter: `de=eq.${moi.id}` },
+    () => { if (autre) chargerConv(); else if (moi) listeConv(); }).subscribe();
 }
 
 async function entrer(user){
