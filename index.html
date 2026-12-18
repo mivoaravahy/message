@@ -50,7 +50,12 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .av.ph{position:relative;overflow:hidden}
 .av.ph::before{content:'';position:absolute;inset:-12%;background:var(--bg) center/cover;filter:blur(10px)}
 .av.ph::after{content:'';position:absolute;inset:0;background:var(--bg) center/70.7% no-repeat}
-#reglages h2{margin:0 0 10px;font-size:15px;color:var(--gris);font-weight:600}
+#reglages h2{margin:0;font-size:15px;color:var(--gris);font-weight:600}
+.tir>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:6px 0}
+.tir>summary::-webkit-details-marker{display:none}
+.tir>summary::after{content:'';width:8px;height:8px;border-right:2px solid var(--gris);border-bottom:2px solid var(--gris);transform:rotate(45deg);transition:transform .2s;margin-right:4px}
+.tir[open]>summary::after{transform:rotate(-135deg)}
+.tir .corps{padding:6px 0 4px}
 .danger{background:var(--b);color:var(--er);border-radius:12px;padding:13px;font-weight:600}
 .avw{position:relative;display:inline-block;flex:none;line-height:0}
 .pt{position:absolute;right:0;bottom:0;width:30%;height:30%;min-width:10px;min-height:10px;background:#31c75a;border:2px solid var(--carte);border-radius:50%}
@@ -112,29 +117,29 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <div id="convs"></div>
   </section>
   <section class="page" id="reglages" hidden>
-    <div class="bloc"><h2 data-i="profil"></h2>
+    <details class="tir" name="reglage"><summary><h2 data-i="profil"></h2></summary><div class="bloc corps">
       <div class="ligneprof"><span id="profAv"></span>
         <div class="bloc"><button type="button" class="sec" id="btnPhoto" data-i="changerPhoto"></button>
         <button type="button" class="sec" id="btnNoPhoto" data-i="retirerPhoto"></button></div></div>
       <input id="photoIn" type="file" accept="image/*" hidden>
       <input id="nomEdit" maxlength="20" autocomplete="off" data-ph="phNom">
       <button type="button" class="principal" id="btnNom" style="padding:10px" data-i="enregistrer"></button>
-      <div id="profMsg" class="ok" role="status"></div></div>
-    <div class="bloc"><h2 data-i="securite"></h2>
+      <div id="profMsg" class="ok" role="status"></div></div></details>
+    <details class="tir" name="reglage"><summary><h2 data-i="securite"></h2></summary><div class="bloc corps">
       <input id="telNew" type="tel" inputmode="numeric" maxlength="10" autocomplete="off" data-ph="phTelNew">
       <input id="mdpNew" type="password" autocomplete="new-password" data-ph="phMdpNew">
       <input id="mdpNew2" type="password" autocomplete="new-password" data-ph="phMdpNew2">
       <input id="mdpCur" type="password" autocomplete="current-password" data-ph="phMdpCur">
       <button type="button" class="principal" id="btnSec" style="padding:10px" data-i="enregistrer"></button>
-      <div id="secMsg" class="ok" role="status"></div></div>
-    <div><h2 data-i="theme"></h2><div class="seg">
+      <div id="secMsg" class="ok" role="status"></div></div></details>
+    <details class="tir" name="reglage"><summary><h2 data-i="theme"></h2></summary><div class="corps"><div class="seg">
       <button type="button" data-theme="dark" data-i="sombre"></button>
       <button type="button" data-theme="light" data-i="clair"></button>
-      <button type="button" data-theme="auto" data-i="auto"></button></div></div>
-    <div><h2 data-i="langue"></h2><div class="seg">
+      <button type="button" data-theme="auto" data-i="auto"></button></div></div></details>
+    <details class="tir" name="reglage"><summary><h2 data-i="langue"></h2></summary><div class="corps"><div class="seg">
       <button type="button" data-lang="fr">Français</button>
       <button type="button" data-lang="mg">Malagasy</button>
-      <button type="button" data-lang="en">English</button></div></div>
+      <button type="button" data-lang="en">English</button></div></div></details>
     <button type="button" class="danger" id="sortir" data-i="deco"></button>
   </section>
   <section class="page" id="chat" hidden>
@@ -452,6 +457,7 @@ $('btnNom').onclick = async () => {
   if (er) return msgKo('profMsg', er.message);
   moi.nom = n; noms[moi.id] = n; profilRendre(); msgOk('profMsg', 'okProfil');
 };
+for (const d of document.querySelectorAll('details.tir')) d.addEventListener('toggle', () => { if (d.open) for (const o of document.querySelectorAll('details.tir[open]')) if (o !== d) o.open = false; });
 $('btnPhoto').onclick = () => $('photoIn').click();
 $('photoIn').onchange = async () => {
   const f = $('photoIn').files[0]; $('photoIn').value = '';
