@@ -11,6 +11,7 @@ html[data-theme=light]{--fond:#fff;--carte:#fff;--texte:#050505;--gris:#65676b;-
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--page);color:var(--texte);font:16px/1.4 system-ui,sans-serif}
 .app{max-width:520px;height:100vh;height:100dvh;margin:auto;display:flex;flex-direction:column;background:var(--carte)}
+.app{zoom:var(--z,1);height:calc(100vh / var(--z,1));height:calc(100dvh / var(--z,1))}
 [hidden]{display:none!important}
 header{display:flex;align-items:center;gap:6px;padding:10px 14px}
 header h1{flex:1;margin:0;font-size:26px;font-weight:700;display:flex;align-items:center;gap:10px;min-width:0}
@@ -37,6 +38,12 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .seg button{background:var(--b);border-radius:18px;padding:8px 14px;font-size:14px;border:2px solid transparent}
 .seg button.on{border-color:var(--a);color:var(--a);font-weight:600}
 .seg.petit{justify-content:center}.seg.petit button{padding:4px 10px;font-size:12px}
+.apk,.apk *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.apk input,.apk textarea{-webkit-user-select:text;user-select:text}
+#dlg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:20;padding:20px}
+#dlg .bx{background:var(--carte);color:var(--texte);border-radius:16px;padding:18px;max-width:340px;width:100%;display:flex;flex-direction:column;gap:14px;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+#dlg .bx p{margin:0;font-size:15px;line-height:1.45}
+#dlg .seg{justify-content:flex-end}
 #reglages{padding:8px 16px;gap:22px;overflow-y:auto}
 #avt,#profAv{cursor:pointer}
 #visio{position:fixed;inset:0;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:9;color:#fff;padding:16px}
@@ -136,6 +143,11 @@ button:disabled{opacity:.5;cursor:not-allowed}
       <button type="button" data-theme="dark" data-i="sombre"></button>
       <button type="button" data-theme="light" data-i="clair"></button>
       <button type="button" data-theme="auto" data-i="auto"></button></div></div></details>
+    <details class="tir" name="reglage"><summary><h2 data-i="taille"></h2></summary><div class="corps"><div class="seg">
+      <button type="button" data-taille="85" data-i="tKely"></button>
+      <button type="button" data-taille="100" data-i="tNorm"></button>
+      <button type="button" data-taille="115" data-i="tGrand"></button>
+      <button type="button" data-taille="130" data-i="tTresGrand"></button></div></div></details>
     <details class="tir" name="reglage"><summary><h2 data-i="langue"></h2></summary><div class="corps"><div class="seg">
       <button type="button" data-lang="fr">Français</button>
       <button type="button" data-lang="mg">Malagasy</button>
@@ -165,7 +177,8 @@ const D = {
     noAcc:'Mbola tsy manana kaonty?', hasAcc:'Efa manana kaonty?',
     phNom:'Anaranao', phTel:'Laharana finday (10 isa)', phMdp:'Tenimiafina (6+ litera)', phRech:'Hikaroka mpikambana…', phMsg:'Soraty ny hafatra…',
     envoyer:'Alefa', noMembers:'Tsy mbola misy mpikambana hafa.', startHint:'Tsindrio ny mpikambana iray eo ambony hanombohana resaka.', noMsg:'Tsy mbola misy hafatra.',
-    reglages:'Fandrindrana', theme:'Lohahevitra', sombre:'Maizina', clair:'Mazava', auto:'Ho azy', langue:'Fiteny', deco:'Hiala',
+    reglages:'Fandrindrana', theme:'Lohahevitra', sombre:'Maizina', clair:'Mazava', auto:'Ho azy', langue:'Fiteny', deco:'Hiala', n1:'{nom} dia nandefa hafatra', nN:'{nom} dia nandefa hafatra {n}', g1:'Mpikambana iray dia nandefa hafatra', gN:'Mpikambana dia nandefa hafatra {n}', taille:'Habe fampisehoana', tKely:'Kely', tNorm:'Antonony', tGrand:'Lehibe', tTresGrand:'Lehibe be',
+    pleine:"Tonga 150 ny hafatra ao amin'ity resaka ity. Hofafana ve ny resaka mba hanombohana vaovao? Ho voafafa tanteraka ny hafatra, anisan'ny ao amin'ny Supabase.", fafana:'Fafana', tsia:'Tsia', errEff:"Tsy voafafa ao amin'ny Supabase: ampio ny politika DELETE (jereo ny fichier SQL).",
     retour:'Miverina', chercher:'Hikaroka', groupe:'Discu groupe', groupeDesc:"Hitan'ny mpikambana rehetra", telecharger:"Tehirizo ny sary", fermer:'Akatony',
     profil:'Mombamomba', changerPhoto:'Hanova sary', retirerPhoto:'Hanala ny sary', enregistrer:'Tehirizo', securite:'Fiarovana',
     phTelNew:'Laharana vaovao (10 isa)', phMdpCur:'Tenimiafina ankehitriny', phMdpNew:'Tenimiafina vaovao (6+ litera)', phMdpNew2:'Avereno ny tenimiafina vaovao',
@@ -181,7 +194,8 @@ const D = {
     noAcc:'Pas encore de compte ?', hasAcc:'Déjà un compte ?',
     phNom:'Ton nom', phTel:'Numéro de téléphone (10 chiffres)', phMdp:'Mot de passe (6+ caractères)', phRech:'Rechercher un membre…', phMsg:'Écrire un message…',
     envoyer:'Envoyer', noMembers:"Pas encore d'autres membres.", startHint:'Touche un membre ci-dessus pour démarrer une discussion.', noMsg:'Aucun message pour le moment.',
-    reglages:'Paramètres', theme:'Thème', sombre:'Sombre', clair:'Clair', auto:'Auto', langue:'Langue', deco:'Se déconnecter',
+    reglages:'Paramètres', theme:'Thème', sombre:'Sombre', clair:'Clair', auto:'Auto', langue:'Langue', deco:'Se déconnecter', n1:'{nom} a envoyé un message', nN:'{nom} a envoyé {n} messages', g1:'Un membre a envoyé un message', gN:'Des membres ont envoyé {n} messages', taille:"Taille d'affichage", tKely:'Petite', tNorm:'Normale', tGrand:'Grande', tTresGrand:'Très grande',
+    pleine:"Cette discussion a atteint 150 messages. Effacer la discussion et en commencer une nouvelle ? Les messages seront supprimés définitivement, y compris dans Supabase.", fafana:'Effacer', tsia:'Non', errEff:"Suppression impossible dans Supabase : ajoute la politique DELETE (voir le fichier SQL).",
     retour:'Retour', chercher:'Rechercher', groupe:'Discussion de groupe', groupeDesc:'Visible par tous les membres', telecharger:"Enregistrer l'image", fermer:'Fermer',
     profil:'Profil', changerPhoto:'Changer la photo', retirerPhoto:'Retirer la photo', enregistrer:'Enregistrer', securite:'Sécurité',
     phTelNew:'Nouveau numéro (10 chiffres)', phMdpCur:'Mot de passe actuel', phMdpNew:'Nouveau mot de passe (6+ caractères)', phMdpNew2:'Confirmer le nouveau mot de passe',
@@ -197,7 +211,8 @@ const D = {
     noAcc:"Don't have an account?", hasAcc:'Already have an account?',
     phNom:'Your name', phTel:'Phone number (10 digits)', phMdp:'Password (6+ characters)', phRech:'Search members…', phMsg:'Write a message…',
     envoyer:'Send', noMembers:'No other members yet.', startHint:'Tap a member above to start a chat.', noMsg:'No messages yet.',
-    reglages:'Settings', theme:'Theme', sombre:'Dark', clair:'Light', auto:'Auto', langue:'Language', deco:'Log out',
+    reglages:'Settings', theme:'Theme', sombre:'Dark', clair:'Light', auto:'Auto', langue:'Language', deco:'Log out', n1:'{nom} sent a message', nN:'{nom} sent {n} messages', g1:'A member sent a message', gN:'Members sent {n} messages', taille:'Display size', tKely:'Small', tNorm:'Normal', tGrand:'Large', tTresGrand:'Extra large',
+    pleine:"This chat has reached 150 messages. Delete the chat and start a new one? Messages will be permanently deleted, including in Supabase.", fafana:'Delete', tsia:'No', errEff:"Could not delete in Supabase: add the DELETE policy (see the SQL file).",
     retour:'Back', chercher:'Search', groupe:'Group chat', groupeDesc:'Visible to all members', telecharger:'Save image', fermer:'Close',
     profil:'Profile', changerPhoto:'Change photo', retirerPhoto:'Remove photo', enregistrer:'Save', securite:'Security',
     phTelNew:'New number (10 digits)', phMdpCur:'Current password', phMdpNew:'New password (6+ characters)', phMdpNew2:'Confirm new password',
@@ -212,10 +227,12 @@ const D = {
 const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; };
 let lang = store('lang'); if (!D[lang]) lang = 'mg';
 let theme = store('theme'); if (!['dark', 'light', 'auto'].includes(theme)) theme = 'dark';
+let taille = store('taille'); if (!['85', '100', '115', '130'].includes(taille)) taille = '100';
+if (window.AndroidApp) { document.documentElement.classList.add('apk'); const vp = document.querySelector('meta[name=viewport]'); if (vp) vp.content = 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no'; }
 const t = k => D[lang][k] ?? D.mg[k] ?? k;
 
 const $ = i => document.getElementById(i);
-const CONFIGURE = /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(SUPABASE_URL) && !/XXXXXXXX/.test(SUPABASE_URL) && SUPABASE_ANON_KEY.length > 40 && !/ILAY_ANON/.test(SUPABASE_ANON_KEY);
+const CONFIGURE = /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(SUPABASE_URL) && !/XXXXXXXX/.test(SUPABASE_URL) && SUPABASE_ANON_KEY.length > 40 && !/ILAY_ANON/.test(SUPABASE_ANON_KEY) && typeof supabase !== 'undefined';
 const sb = CONFIGURE ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 let moi = null, autre = null, reg = false, mode = 'login', canal = null;
 
@@ -227,12 +244,14 @@ const mesErr = m => /Invalid login/i.test(m) ? t('badLogin')
 function appliquer(){
   document.documentElement.lang = lang;
   document.documentElement.dataset.theme = theme;
+  document.documentElement.style.setProperty('--z', String(parseInt(taille, 10) / 100));
   for (const e of document.querySelectorAll('[data-i]')) e.textContent = t(e.dataset.i);
   for (const e of document.querySelectorAll('[data-ih]')) e.innerHTML = t(e.dataset.ih);
   for (const e of document.querySelectorAll('[data-ph]')) e.placeholder = t(e.dataset.ph);
   for (const e of document.querySelectorAll('[data-al]')) e.setAttribute('aria-label', t(e.dataset.al));
   for (const e of document.querySelectorAll('button[data-lang]')) e.classList.toggle('on', e.dataset.lang === lang);
   for (const e of document.querySelectorAll('button[data-theme]')) e.classList.toggle('on', e.dataset.theme === theme);
+  for (const e of document.querySelectorAll('button[data-taille]')) e.classList.toggle('on', e.dataset.taille === taille);
   formulaire();
   afficher();
 }
@@ -245,7 +264,8 @@ function formulaire(){
   $('sw').textContent = r ? t('hiditra') : t('mamorona');
   $('mdp').autocomplete = r ? 'new-password' : 'current-password';
   $('err').textContent = '';
-  $('sbnote').hidden = CONFIGURE;
+  $('sbnote').hidden = CONFIGURE || typeof supabase === 'undefined';
+  if (typeof supabase === 'undefined') { $('err').textContent = "Tsy misy internet. Hamerina ho azy rehefa miverina ny tamba-jiro."; window.addEventListener('online', () => location.reload()); }
   for (const id of ['go','sw','tel','mdp','nom']) $(id).disabled = !CONFIGURE;
 }
 
@@ -355,6 +375,7 @@ async function chargerGroupe(){
   if (!data.length) { const p = document.createElement('p'); p.className = 'note'; p.textContent = t('noMsg'); fil.append(p); }
   else store('vusG', String(data[data.length - 1].id));
   fil.scrollTop = fil.scrollHeight;
+  verifierPlein(data.length, 'g', () => sb.from('groupe_messages').delete().not('id', 'is', null).select('id'));
 }
 
 async function chargerConv(){
@@ -374,16 +395,47 @@ async function chargerConv(){
   if (!data.length) { const p = document.createElement('p'); p.className = 'note'; p.textContent = t('noMsg'); fil.append(p); }
   else if (data.some(x => x.de === a && !x.lu)) sb.from('messages').update({ lu: true }).eq('a', m).eq('de', a).eq('lu', false).then(() => {});
   fil.scrollTop = fil.scrollHeight;
+  verifierPlein(data.length, 'p:' + a, () => sb.from('messages').delete().or(`and(de.eq.${m},a.eq.${a}),and(de.eq.${a},a.eq.${m})`).select('id'));
 }
 
+const LIMITE = 150, refuse = new Set(); let dlgOuvert = false;
+function dialogue(msg, oui, non){
+  return new Promise(res => {
+    const o = document.createElement('div'); o.id = 'dlg';
+    const bx = document.createElement('div'); bx.className = 'bx';
+    const p = document.createElement('p'); p.textContent = msg;
+    const sg = document.createElement('div'); sg.className = 'seg';
+    const bn = document.createElement('button'); bn.type = 'button'; bn.textContent = non;
+    const by = document.createElement('button'); by.type = 'button'; by.className = 'on'; by.textContent = oui;
+    const fin = v => { o.remove(); res(v); };
+    bn.onclick = () => fin(false); by.onclick = () => fin(true);
+    sg.append(bn, by); bx.append(p, sg); o.append(bx); document.body.append(o);
+  });
+}
+async function verifierPlein(n, cle, effacer){
+  if (n < LIMITE || dlgOuvert || refuse.has(cle)) return;
+  dlgOuvert = true;
+  const oui = await dialogue(t('pleine'), t('fafana'), t('tsia'));
+  dlgOuvert = false;
+  if (!oui) { refuse.add(cle); return; }
+  const r = await effacer();
+  if (r.error || !r.data || !r.data.length) { $('fil').textContent = r.error ? r.error.message : t('errEff'); return; }
+  refuse.delete(cle);
+  if (autre) chargerConv();
+}
+function notif(row, cle, t1, tN){ try { if (window.AndroidApp && moi && row && row.de !== moi.id) window.AndroidApp.notifier(String(cle), t1, tN); } catch (e) {} }
 function ecouter(){
   if (canal) sb.removeChannel(canal);
   canal = sb.channel('hafatra').on('postgres_changes',
     { event: 'INSERT', schema: 'public', table: 'messages', filter: `a=eq.${moi.id}` },
-    p => { if (reg) return; if (autre) { if (p.new.de === autre.id) chargerConv(); } else if (moi) listeConv(); })
+    p => { { const nm = noms[p.new.de] || '?'; notif(p.new, p.new.de, t('n1').replace('{nom}', nm), t('nN').replace('{nom}', nm)); } if (reg) return; if (autre) { if (p.new.de === autre.id) chargerConv(); } else if (moi) listeConv(); })
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'groupe_messages' },
-    () => { if (reg) return; if (autre) { if (autre.groupe) chargerConv(); } else if (moi) listeConv(); })
+    p => { notif(p.new, 'g', t('g1'), t('gN')); if (reg) return; if (autre) { if (autre.groupe) chargerConv(); } else if (moi) listeConv(); })
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'messages', filter: `de=eq.${moi.id}` },
+    () => { if (reg) return; if (autre) chargerConv(); else if (moi) listeConv(); })
+    .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'messages' },
+    () => { if (reg) return; if (autre) chargerConv(); else if (moi) listeConv(); })
+    .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'groupe_messages' },
     () => { if (reg) return; if (autre) chargerConv(); else if (moi) listeConv(); }).subscribe();
 }
 
@@ -522,9 +574,11 @@ $('profAv').onclick = () => voirPhoto(moi.id, moi.nom);
 $('visioX').onclick = () => { $('visio').hidden = true; };
 $('visio').onclick = e => { if (e.target === $('visio')) $('visio').hidden = true; };
 $('gear').onclick = () => { reg = true; afficher(); };
+window.retourAndroid = () => { if (moi && !$('retour').hidden) { $('retour').click(); return true; } return false; };
 $('retour').onclick = () => { if (reg) reg = false; else { autre = null; $('texte').value = ''; } afficher(); };
 $('sortir').onclick = async () => { if (sb) await sb.auth.signOut(); if (canal && sb) sb.removeChannel(canal); if (canalPresence && sb) sb.removeChannel(canalPresence); canalPresence = null; enLigne = new Set(); moi = autre = null; reg = false; mode = 'login'; formulaire(); afficher(); };
 for (const b of document.querySelectorAll('button[data-lang]')) b.onclick = () => { lang = b.dataset.lang; store('lang', lang); appliquer(); };
+for (const b of document.querySelectorAll('button[data-taille]')) b.onclick = () => { taille = b.dataset.taille; store('taille', taille); appliquer(); };
 for (const b of document.querySelectorAll('button[data-theme]')) b.onclick = () => { theme = b.dataset.theme; store('theme', theme); appliquer(); };
 
 appliquer();
