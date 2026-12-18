@@ -23,6 +23,8 @@ input{flex:1;min-width:0;font:inherit;padding:9px 14px;border-radius:20px;border
 #login .principal{padding:10px}
 #entree p,.note{margin:0;color:var(--gris);font-size:13px}
 #err{color:var(--er);min-height:18px}
+#sbnote{padding:10px 14px;border:1px solid var(--er);border-radius:12px;color:var(--er);font-size:14px}
+button:disabled{opacity:.5;cursor:not-allowed}
 .lien{border:0;padding:0;color:var(--a);background:none;font-size:13px}
 #membres{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:16px;padding:20px;overflow-y:auto}
 .membre{border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -42,6 +44,7 @@ input{flex:1;min-width:0;font:inherit;padding:9px 14px;border-radius:20px;border
     <button type="button" id="sortir" hidden>Hiala</button>
   </header>
   <section class="page" id="entree">
+    <div id="sbnote" role="alert" hidden>Tsy mbola mifandray amin'ny Supabase ity pejy ity, ka <b>tsy afaka mamorona kaonty na miditra</b> mandra-pametrahana ny Project URL sy ny anon key ao amin'ny <code>index.html</code>.</div>
     <form id="login">
       <input id="nom" maxlength="20" autocomplete="off" placeholder="Anaranao" hidden>
       <input id="tel" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="Laharana finday (10 isa)" required>
@@ -63,13 +66,14 @@ input{flex:1;min-width:0;font:inherit;padding:9px 14px;border-radius:20px;border
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 // === SOTRO ETO (Supabase > Project Settings > API) ===
-const SUPABASE_URL = 'https://XXXXXXXX.supabase.co';
-const SUPABASE_ANON_KEY = 'ILAY_ANON_PUBLIC_KEY';
+const SUPABASE_URL = 'https://xenndotfhjlfhtcjznvu.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_dg0KdIQ_wFoUNwRvsRGqLQ_P62xaYs4';
 // ======================================================
 const DOMAINE = '@mepass.mg'; // e-mail miafina ampiasaina ho an'ny laharana (tsy ho hita)
 
 const $ = i => document.getElementById(i);
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const CONFIGURE = /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(SUPABASE_URL) && !/XXXXXXXX/.test(SUPABASE_URL) && SUPABASE_ANON_KEY.length > 40 && !/ILAY_ANON/.test(SUPABASE_ANON_KEY);
+const sb = CONFIGURE ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 let moi = null, autre = null, mode = 'login', canal = null;
 
 const fmt = t => t.replace(/^(\d{3})(\d{2})(\d{3})(\d{2})$/, '$1 $2 $3 $4');
@@ -86,6 +90,8 @@ function formulaire(){
   $('sw').textContent = r ? 'Hiditra' : 'Mamorona';
   $('mdp').autocomplete = r ? 'new-password' : 'current-password';
   $('err').textContent = '';
+  $('sbnote').hidden = CONFIGURE;
+  for (const id of ['go','sw','tel','mdp','nom']) $(id).disabled = !CONFIGURE;
 }
 
 async function afficher(){
@@ -145,6 +151,7 @@ $('sw').onclick = () => { mode = mode === 'login' ? 'register' : 'login'; formul
 
 $('login').onsubmit = async e => {
   e.preventDefault();
+  if (!CONFIGURE) return;
   const err = $('err'), tel = $('tel').value, mdp = $('mdp').value, email = tel + DOMAINE;
   err.textContent = '';
   if (!/^03[23478]\d{7}$/.test(tel)) { err.textContent = 'Laharana tsy mety: 10 isa tsara (oh: 034 12 345 67).'; return; }
@@ -178,10 +185,11 @@ $('envoi').onsubmit = async e => {
   chargerConv();
 };
 $('retour').onclick = () => { autre = null; $('texte').value = ''; afficher(); };
-$('sortir').onclick = async () => { await sb.auth.signOut(); if (canal) sb.removeChannel(canal); moi = autre = null; afficher(); };
+$('sortir').onclick = async () => { if (sb) await sb.auth.signOut(); if (canal) sb.removeChannel(canal); moi = autre = null; afficher(); };
 
 formulaire();
 (async () => {
+  if (!CONFIGURE) { afficher(); return; }
   const { data } = await sb.auth.getSession();
   if (data.session) await entrer(data.session.user); else afficher();
 })();
