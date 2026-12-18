@@ -38,6 +38,10 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .seg button.on{border-color:var(--a);color:var(--a);font-weight:600}
 .seg.petit{justify-content:center}.seg.petit button{padding:4px 10px;font-size:12px}
 #reglages{padding:8px 16px;gap:22px;overflow-y:auto}
+#avt,#profAv{cursor:pointer}
+#visio{position:fixed;inset:0;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:9;color:#fff;padding:16px}
+#visio img{max-width:92vw;max-height:68vh;border-radius:12px;background:#222}
+#visio .sec{background:#3a3b3c;color:#fff;text-decoration:none;display:inline-block}
 .bloc{display:flex;flex-direction:column;gap:8px}
 .ligneprof{display:flex;align-items:center;gap:14px}
 .sec{background:var(--b);border-radius:18px;padding:8px 14px;font-size:14px}
@@ -138,6 +142,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
     </form>
   </section>
 </main>
+<div id="visio" hidden><img id="visioImg" alt=""><div id="visioNom"></div><div class="seg"><a id="visioDl" class="sec" data-i="telecharger"></a><button type="button" class="sec" id="visioX" data-i="fermer"></button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 // === SOTRO ETO (Supabase > Project Settings > API) ===
@@ -153,7 +158,7 @@ const D = {
     phNom:'Anaranao', phTel:'Laharana finday (10 isa)', phMdp:'Tenimiafina (6+ litera)', phRech:'Hikaroka mpikambana…', phMsg:'Soraty ny hafatra…',
     envoyer:'Alefa', noMembers:'Tsy mbola misy mpikambana hafa.', startHint:'Tsindrio ny mpikambana iray eo ambony hanombohana resaka.', noMsg:'Tsy mbola misy hafatra.',
     reglages:'Fandrindrana', theme:'Lohahevitra', sombre:'Maizina', clair:'Mazava', auto:'Ho azy', langue:'Fiteny', deco:'Hiala',
-    retour:'Miverina', chercher:'Hikaroka', groupe:'Discu groupe', groupeDesc:"Hitan'ny mpikambana rehetra",
+    retour:'Miverina', chercher:'Hikaroka', groupe:'Discu groupe', groupeDesc:"Hitan'ny mpikambana rehetra", telecharger:"Tehirizo ny sary", fermer:'Akatony',
     profil:'Mombamomba', changerPhoto:'Hanova sary', retirerPhoto:'Hanala ny sary', enregistrer:'Tehirizo', securite:'Fiarovana',
     phTelNew:'Laharana vaovao (10 isa)', phMdpCur:'Tenimiafina ankehitriny', phMdpNew:'Tenimiafina vaovao (6+ litera)', phMdpNew2:'Avereno ny tenimiafina vaovao',
     okProfil:'Voatahiry ny mombamomba.', okSec:'Voatahiry ny fiarovana.', errConfirm:'Tsy mitovy ny tenimiafina vaovao (6+ litera).', errNeedCur:'Soraty ny tenimiafina ankehitriny.',
@@ -169,7 +174,7 @@ const D = {
     phNom:'Ton nom', phTel:'Numéro de téléphone (10 chiffres)', phMdp:'Mot de passe (6+ caractères)', phRech:'Rechercher un membre…', phMsg:'Écrire un message…',
     envoyer:'Envoyer', noMembers:"Pas encore d'autres membres.", startHint:'Touche un membre ci-dessus pour démarrer une discussion.', noMsg:'Aucun message pour le moment.',
     reglages:'Paramètres', theme:'Thème', sombre:'Sombre', clair:'Clair', auto:'Auto', langue:'Langue', deco:'Se déconnecter',
-    retour:'Retour', chercher:'Rechercher', groupe:'Discussion de groupe', groupeDesc:'Visible par tous les membres',
+    retour:'Retour', chercher:'Rechercher', groupe:'Discussion de groupe', groupeDesc:'Visible par tous les membres', telecharger:"Enregistrer l'image", fermer:'Fermer',
     profil:'Profil', changerPhoto:'Changer la photo', retirerPhoto:'Retirer la photo', enregistrer:'Enregistrer', securite:'Sécurité',
     phTelNew:'Nouveau numéro (10 chiffres)', phMdpCur:'Mot de passe actuel', phMdpNew:'Nouveau mot de passe (6+ caractères)', phMdpNew2:'Confirmer le nouveau mot de passe',
     okProfil:'Profil enregistré.', okSec:'Sécurité mise à jour.', errConfirm:'Les nouveaux mots de passe ne correspondent pas (6+ caractères).', errNeedCur:'Entre ton mot de passe actuel.',
@@ -185,7 +190,7 @@ const D = {
     phNom:'Your name', phTel:'Phone number (10 digits)', phMdp:'Password (6+ characters)', phRech:'Search members…', phMsg:'Write a message…',
     envoyer:'Send', noMembers:'No other members yet.', startHint:'Tap a member above to start a chat.', noMsg:'No messages yet.',
     reglages:'Settings', theme:'Theme', sombre:'Dark', clair:'Light', auto:'Auto', langue:'Language', deco:'Log out',
-    retour:'Back', chercher:'Search', groupe:'Group chat', groupeDesc:'Visible to all members',
+    retour:'Back', chercher:'Search', groupe:'Group chat', groupeDesc:'Visible to all members', telecharger:'Save image', fermer:'Close',
     profil:'Profile', changerPhoto:'Change photo', retirerPhoto:'Remove photo', enregistrer:'Save', securite:'Security',
     phTelNew:'New number (10 digits)', phMdpCur:'Current password', phMdpNew:'New password (6+ characters)', phMdpNew2:'Confirm new password',
     okProfil:'Profile saved.', okSec:'Security updated.', errConfirm:'New passwords do not match (6+ characters).', errNeedCur:'Enter your current password.',
@@ -449,10 +454,15 @@ $('photoIn').onchange = async () => {
   const f = $('photoIn').files[0]; $('photoIn').value = '';
   if (!f) return;
   try {
-    const bmp = await createImageBitmap(f), c = document.createElement('canvas'); c.width = c.height = 160;
-    const m = Math.min(bmp.width, bmp.height);
-    c.getContext('2d').drawImage(bmp, (bmp.width - m) / 2, (bmp.height - m) / 2, m, m, 0, 0, 160, 160);
-    const url = c.toDataURL('image/jpeg', 0.82);
+    const bmp = await createImageBitmap(f), N = 320, c = document.createElement('canvas'); c.width = c.height = N;
+    const g = c.getContext('2d'), w = bmp.width, h = bmp.height;
+    // Fonina: ny sary mihitsy ihany, voaboribory amin'ny bika mivaingana
+    const m = Math.max(w, h) ? N / Math.max(w, h) : 1, cv = N / Math.min(w, h);
+    g.fillStyle = '#888'; g.fillRect(0, 0, N, N);
+    try { g.filter = 'blur(14px)'; g.drawImage(bmp, (N - w * cv) / 2, (N - h * cv) / 2, w * cv, h * cv); g.filter = 'none'; } catch (e) {}
+    g.drawImage(bmp, (N - w * m) / 2, (N - h * m) / 2, w * m, h * m); // sary manontolo, tsy voakapa
+    let url = c.toDataURL('image/jpeg', 0.85);
+    for (const q of [0.75, 0.65, 0.55, 0.45]) if (url.length > 58000) url = c.toDataURL('image/jpeg', q);
     const er = await majProfil({ photo: url });
     if (er) return msgKo('profMsg', er.message);
     moi.photo = url; photos[moi.id] = url; profilRendre(); msgOk('profMsg', 'okProfil');
@@ -491,6 +501,16 @@ $('btnSec').onclick = async () => {
     profilRendre(); msgOk('secMsg', 'okSec');
   } finally { $('btnSec').disabled = false; }
 };
+function voirPhoto(id, nom){
+  const p = photos[id]; if (!p) return;
+  $('visioImg').src = p; $('visioNom').textContent = nom;
+  const a = $('visioDl'); a.href = p; a.download = (nom.replace(/[^\p{L}\p{N}]+/gu, '_') || 'photo') + '.jpg';
+  $('visio').hidden = false;
+}
+$('avt').onclick = () => { if (autre && !autre.groupe) voirPhoto(autre.id, autre.nom); };
+$('profAv').onclick = () => voirPhoto(moi.id, moi.nom);
+$('visioX').onclick = () => { $('visio').hidden = true; };
+$('visio').onclick = e => { if (e.target === $('visio')) $('visio').hidden = true; };
 $('gear').onclick = () => { reg = true; afficher(); };
 $('retour').onclick = () => { if (reg) reg = false; else { autre = null; $('texte').value = ''; } afficher(); };
 $('sortir').onclick = async () => { if (sb) await sb.auth.signOut(); if (canal && sb) sb.removeChannel(canal); if (canalPresence && sb) sb.removeChannel(canalPresence); canalPresence = null; enLigne = new Set(); moi = autre = null; reg = false; mode = 'login'; formulaire(); afficher(); };
