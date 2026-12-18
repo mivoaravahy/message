@@ -790,7 +790,11 @@ async function prendreMedia(){
   const a = ap;
   const audio = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
   let flux = null;
-  if (ap.video) { try { flux = await navigator.mediaDevices.getUserMedia({ audio, video: { facingMode: ap.face, width: { ideal: 640 }, height: { ideal: 480 } } }); } catch (e) { flux = null; } }
+  if (ap.video) {
+    for (const fm of [{ exact: ap.face }, ap.face]) {
+      try { flux = await navigator.mediaDevices.getUserMedia({ audio, video: { facingMode: fm, width: { ideal: 640 }, height: { ideal: 480 } } }); break; } catch (e) { flux = null; }
+    }
+  }
   if (!flux) flux = await navigator.mediaDevices.getUserMedia({ audio, video: false });
   if (ap !== a) { flux.getTracks().forEach(k => k.stop()); throw new Error('annule'); }
   ap.flux = flux; ap.video = flux.getVideoTracks().length > 0; ap.cam = ap.video;
@@ -922,18 +926,28 @@ $('apFin').onclick = () => {
 $('apMic').onclick = () => { if (!ap || !ap.flux) return; ap.muet = !ap.muet; ap.flux.getAudioTracks().forEach(k => { k.enabled = !ap.muet; }); majUI(); };
 $('apCam').onclick = () => { if (!ap || !ap.flux) return; ap.cam = !ap.cam; ap.flux.getVideoTracks().forEach(k => { k.enabled = ap.cam; }); majUI(); };
 $('apHP').onclick = () => { if (!ap) return; ap.hp = !ap.hp; audioNatif(true, ap.hp); majUI(); };
+async function ouvrirCamera(face){
+  const v = { width: { ideal: 640 }, height: { ideal: 480 } };
+  try { return await navigator.mediaDevices.getUserMedia({ audio: false, video: { ...v, facingMode: { exact: face } } }); }
+  catch (e) { return await navigator.mediaDevices.getUserMedia({ audio: false, video: { ...v, facingMode: face } }); }
+}
 $('apFlip').onclick = async () => {
-  if (!ap || !ap.flux) return;
-  const a = ap, face = a.face === 'user' ? 'environment' : 'user';
-  try {
-    const nf = await navigator.mediaDevices.getUserMedia({ video: { facingMode: face, width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
-    const nt = nf.getVideoTracks()[0]; nt.enabled = a.cam;
-    const snd = a.pc && a.pc.getSenders().find(x => x.track && x.track.kind === 'video');
-    if (snd) await snd.replaceTrack(nt);
-    a.flux.getVideoTracks().forEach(k => { a.flux.removeTrack(k); k.stop(); });
-    a.flux.addTrack(nt); a.face = face;
-    $('apLoc').srcObject = a.flux; $('apLoc').style.transform = face === 'user' ? 'scaleX(-1)' : 'none';
-  } catch (e) {}
+  const a = ap; if (!a || !a.flux || a.flip) return;
+  a.flip = true;
+  const voulu = a.face === 'user' ? 'environment' : 'user';
+  const anc = a.flux.getVideoTracks()[0];
+  if (anc) { a.flux.removeTrack(anc); anc.stop(); }          // une seule caméra peut être ouverte à la fois
+  let nt = null, face = voulu;
+  try { nt = (await ouvrirCamera(voulu)).getVideoTracks()[0]; }
+  catch (e) { try { face = a.face; nt = (await ouvrirCamera(face)).getVideoTracks()[0]; } catch (x) { nt = null; } }
+  a.flip = false;
+  if (!nt) return;
+  if (ap !== a) { nt.stop(); return; }
+  nt.enabled = a.cam; a.face = face; a.flux.addTrack(nt);
+  try { const snd = a.pc && a.pc.getSenders().find(x => x.track ? x.track.kind === 'video' : false) || (a.pc && a.pc.getSenders().find(x => !x.track)); if (snd) await snd.replaceTrack(nt); } catch (e) {}
+  $('apLoc').srcObject = null; $('apLoc').srcObject = a.flux;
+  $('apLoc').style.transform = a.face === 'user' ? 'scaleX(-1)' : 'none';
+  try { const r = $('apLoc').play(); r && r.catch && r.catch(() => {}); } catch (e) {}
 };
 
 
