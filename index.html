@@ -114,6 +114,29 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .rond.on{background:#fff;color:#111}
 .rond.vert{background:#22c55e;color:#fff}
 .rond.rouge{background:#ef4444;color:#fff}
+#gBan{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--b);flex:none;font-size:14px}
+#gBan span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#gBan .principal{height:34px;font-size:14px;flex:none}
+#gAppel.on{color:#22c55e}
+#gcall{position:fixed;inset:0;z-index:30;background:#10131a;color:#fff;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 8px) 8px calc(env(safe-area-inset-bottom,0px) + 14px)}
+#gTop{text-align:center;padding:6px;font-size:15px;font-weight:600;flex:none}
+#gSeul{text-align:center;opacity:.8;font-size:14px;padding:0 0 6px;flex:none}
+#gGrille{flex:1;min-height:0;display:grid;gap:6px;grid-template-columns:1fr;grid-auto-rows:minmax(0,1fr)}
+#gGrille[data-n="3"],#gGrille[data-n="4"],#gGrille[data-n="5"],#gGrille[data-n="6"],#gGrille[data-n="7"],#gGrille[data-n="8"]{grid-template-columns:1fr 1fr}
+@media (min-aspect-ratio:1/1){#gGrille[data-n="2"]{grid-template-columns:1fr 1fr}#gGrille[data-n="5"],#gGrille[data-n="6"]{grid-template-columns:repeat(3,1fr)}#gGrille[data-n="7"],#gGrille[data-n="8"]{grid-template-columns:repeat(4,1fr)}}
+.gt{position:relative;background:#1d2330;border-radius:12px;overflow:hidden;display:grid;place-items:center;min-height:0;min-width:0}
+.gt video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.gt.nocam video{opacity:0}
+.gav{position:relative;z-index:0}
+.gn{position:absolute;left:8px;bottom:6px;z-index:2;font-size:13px;background:rgba(0,0,0,.5);padding:2px 8px;border-radius:10px;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gm{position:absolute;right:8px;bottom:6px;z-index:2;width:24px;height:24px;border-radius:50%;background:rgba(239,68,68,.92);display:grid;place-items:center}
+.gm svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#gBtns{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;flex:none;padding-top:12px}
+#gRing{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);width:min(92vw,480px);z-index:35;background:var(--carte);color:var(--texte);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 24px rgba(0,0,0,.45)}
+#gRing span{flex:1;min-width:0;font-size:14px}
+#gRing .principal{height:36px;font-size:14px}
+#gRing .sec{height:36px;padding:0 12px}
+#gToast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);left:50%;transform:translateX(-50%);z-index:50;background:#333;color:#fff;border-radius:18px;padding:9px 16px;font-size:14px;max-width:90vw;text-align:center}
 #verrou{position:fixed;inset:0;z-index:40;background:var(--carte);color:var(--texte);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px}
 #verrou h2{margin:0;font-size:19px;font-weight:600;text-align:center}
 .pts{display:flex;gap:16px;padding:4px}
@@ -137,6 +160,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <h1><span id="avt" hidden></span><span id="titre"></span></h1>
     <button type="button" id="appVoc" class="ico" data-al="appVoc" hidden><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button>
     <button type="button" id="appVid" class="ico" data-al="appVid" hidden><svg viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></button>
+    <button type="button" id="gAppel" class="ico" data-al="gAppel" hidden><svg viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></button>
     <button type="button" id="rbtn" class="ico" data-al="chercher" hidden><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
     <button type="button" id="gear" class="ico" data-al="reglages" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </header>
@@ -196,6 +220,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <button type="button" class="danger" id="sortir" data-i="deco"></button>
   </section>
   <section class="page" id="chat" hidden>
+    <div id="gBan" hidden><span id="gBanTxt"></span><button type="button" class="principal" id="gBanBtn" data-i="gRejoindre"></button></div>
     <div id="fil" aria-live="polite"></div>
     <form id="envoi">
       <button type="button" class="ico" id="btnImg" data-al="sary"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 16l-5-5-8 8"/></svg></button>
@@ -218,6 +243,20 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <button type="button" class="rond rouge" id="apFin"></button>
   </div>
 </div>
+<div id="gcall" hidden>
+  <div id="gTop"></div>
+  <div id="gSeul" data-i="gSeul"></div>
+  <div id="gGrille"></div>
+  <div id="gBtns">
+    <button type="button" class="rond" id="gMic"></button>
+    <button type="button" class="rond" id="gCam" hidden></button>
+    <button type="button" class="rond" id="gFlip" hidden></button>
+    <button type="button" class="rond" id="gHP"></button>
+    <button type="button" class="rond rouge" id="gFin"></button>
+  </div>
+</div>
+<div id="gRing" hidden><span id="gRingTxt"></span><button type="button" class="principal" id="gRingOk" data-i="gRejoindre"></button><button type="button" class="sec" id="gRingNo" data-i="gIgnorer"></button></div>
+<div id="gToast" hidden></div>
 <div id="verrou" hidden>
   <h2 id="verrouTitre"></h2>
   <div class="pts" id="verrouPts"><i></i><i></i><i></i><i></i></div>
@@ -244,7 +283,7 @@ const D = {
     envoyer:'Alefa', noMembers:'Tsy mbola misy mpikambana hafa.', startHint:'Tsindrio ny mpikambana iray eo ambony hanombohana resaka.', noMsg:'Tsy mbola misy hafatra.',
     reglages:'Fandrindrana', theme:'Lohahevitra', sombre:'Maizina', clair:'Mazava', auto:'Ho azy', langue:'Fiteny', deco:'Hiala', sary:'Sary', errSary:"Tsy lasa ny sary. Jereo raha vita ny SQL Storage ao amin'ny Supabase.", n1:'{nom} dia nandefa hafatra', nN:'{nom} dia nandefa hafatra {n}', g1:'Mpikambana iray dia nandefa hafatra', gN:'Mpikambana dia nandefa hafatra {n}', taille:'Habe fampisehoana', tKely:'Kely', tNorm:'Antonony', tGrand:'Lehibe', tTresGrand:'Lehibe be',
     pleine:"Tonga 150 ny hafatra ao amin'ity resaka ity. Hofafana ve ny resaka mba hanombohana vaovao? Ho voafafa tanteraka ny hafatra, anisan'ny ao amin'ny Supabase.", fafana:'Fafana', tsia:'Tsia', errEff:"Tsy voafafa ao amin'ny Supabase: ampio ny politika DELETE (jereo ny fichier SQL).",
-    retour:'Miverina', chercher:'Hikaroka', groupe:'Discu groupe', groupeDesc:"Hitan'ny mpikambana rehetra", telecharger:"Tehirizo ny sary", fermer:'Akatony',
+    retour:'Miverina', gAppel:"Antso vidéo ho an'ny rehetra", gEnCours:'Antso vidéo mitohy', gRejoindre:'Hiditra', gIgnorer:'Avela', gLance:" nanomboka antso vidéo ho an'ny rehetra", gPlein:'Feno ny antso (8 no ambony indrindra).', gMoi:'Aho', gSeul:'Miandry ny mpikambana hafa…', chercher:'Hikaroka', groupe:'Discu groupe', groupeDesc:"Hitan'ny mpikambana rehetra", telecharger:"Tehirizo ny sary", fermer:'Akatony',
     profil:'Mombamomba', changerPhoto:'Hanova sary', retirerPhoto:'Hanala ny sary', enregistrer:'Tehirizo', securite:'Fiarovana',
     phTelNew:'Laharana vaovao (10 isa)', phMdpCur:'Tenimiafina ankehitriny', phMdpNew:'Tenimiafina vaovao (6+ litera)', phMdpNew2:'Avereno ny tenimiafina vaovao',
     codeTitre:"Kaody fidirana", codeNote:"Angatahina isaky ny mamoha ny application. Voatahiry eto amin'ity findaina ity ihany.", codeOn:"Mavitrika ny kaody", codeOff:"Tsy mavitrika ny kaody", codeActiver:"Hampiasa kaody", codeChanger:"Hanova ny kaody", codeDesactiver:"Hanala ny kaody", codeSaisir:"Ampidiro ny kaodinao", codeNouveau:"Mifidiana kaody 4 isa", codeConfirm:"Ampidiro indray ny kaody", codeActuel:"Ampidiro ny kaody ankehitriny", codeMauvais:"Diso ny kaody", codeDiff:"Tsy mitovy ny kaody", codeOk:"Voatahiry ny kaody.", codeOffOk:"Nesorina ny kaody.", codeOublie:"Adino ny kaody?", codeOublieMsg:"Tsy mifandray amin'ny kaontinao ny kaody. Esory ny application dia apetraho indray, avy eo mamoròna kaody vaovao.", codeAttente:"Be loatra ny fanandramana. Andramo afaka {s} s.", codeAnnuler:"Foana", bioNom:"Rantsan-tanana", bioOn:"Hampiasa ny rantsan-tanana", bioOff:"Tsy hampiasa ny rantsan-tanana", bioTitre:"Soya message", bioAnnuler:"Hampiasa kaody", bioAsk:"Hampiasa ny rantsan-tanana hanokafana ny application koa ve?", bioOui:"Eny", appVoc:"Antso feo", appVid:"Antso video", appSonne:"Mirenge…", appEntrant:"Antso miditra", appEntrantVid:"Antso video miditra", appConnexion:"Mampifandray…", appRefus:"Nolavina ny antso", appOcc:"Mipetraka amin'ny antso hafa", appPasRep:"Tsy namaly", appFin:"Vita ny antso", appManque:"Antso tsy voaray", appPerdu:"Tapaka ny fifandraisana", appMicro:"Avelao ny mikrô (sy ny camera) mba hiantso.", appIndispo:"Tsy azo atao ny antso eto amin'ity finday ity.", okProfil:'Voatahiry ny mombamomba.', okSec:'Voatahiry ny fiarovana.', errConfirm:'Tsy mitovy ny tenimiafina vaovao (6+ litera).', errNeedCur:'Soraty ny tenimiafina ankehitriny.',
@@ -261,7 +300,7 @@ const D = {
     envoyer:'Envoyer', noMembers:"Pas encore d'autres membres.", startHint:'Touche un membre ci-dessus pour démarrer une discussion.', noMsg:'Aucun message pour le moment.',
     reglages:'Paramètres', theme:'Thème', sombre:'Sombre', clair:'Clair', auto:'Auto', langue:'Langue', deco:'Se déconnecter', sary:'Photo', errSary:"Envoi de la photo impossible. Vérifie que le SQL Storage a été lancé dans Supabase.", n1:'{nom} a envoyé un message', nN:'{nom} a envoyé {n} messages', g1:'Un membre a envoyé un message', gN:'Des membres ont envoyé {n} messages', taille:"Taille d'affichage", tKely:'Petite', tNorm:'Normale', tGrand:'Grande', tTresGrand:'Très grande',
     pleine:"Cette discussion a atteint 150 messages. Effacer la discussion et en commencer une nouvelle ? Les messages seront supprimés définitivement, y compris dans Supabase.", fafana:'Effacer', tsia:'Non', errEff:"Suppression impossible dans Supabase : ajoute la politique DELETE (voir le fichier SQL).",
-    retour:'Retour', chercher:'Rechercher', groupe:'Discussion de groupe', groupeDesc:'Visible par tous les membres', telecharger:"Enregistrer l'image", fermer:'Fermer',
+    retour:'Retour', gAppel:'Appel vidéo de groupe', gEnCours:'Appel vidéo en cours', gRejoindre:'Rejoindre', gIgnorer:'Ignorer', gLance:' a lancé un appel vidéo de groupe', gPlein:"L'appel est complet (8 participants maximum).", gMoi:'Moi', gSeul:'En attente des autres membres…', chercher:'Rechercher', groupe:'Discussion de groupe', groupeDesc:'Visible par tous les membres', telecharger:"Enregistrer l'image", fermer:'Fermer',
     profil:'Profil', changerPhoto:'Changer la photo', retirerPhoto:'Retirer la photo', enregistrer:'Enregistrer', securite:'Sécurité',
     phTelNew:'Nouveau numéro (10 chiffres)', phMdpCur:'Mot de passe actuel', phMdpNew:'Nouveau mot de passe (6+ caractères)', phMdpNew2:'Confirmer le nouveau mot de passe',
     codeTitre:"Code d'accès", codeNote:"Demandé à chaque ouverture de l'application. Enregistré uniquement sur ce téléphone, jamais sur Supabase.", codeOn:"Code activé", codeOff:"Code désactivé", codeActiver:"Activer le code", codeChanger:"Changer le code", codeDesactiver:"Désactiver le code", codeSaisir:"Entre ton code", codeNouveau:"Choisis un code à 4 chiffres", codeConfirm:"Confirme le code", codeActuel:"Entre ton code actuel", codeMauvais:"Code incorrect", codeDiff:"Les codes ne correspondent pas", codeOk:"Code enregistré.", codeOffOk:"Code désactivé.", codeOublie:"Code oublié ?", codeOublieMsg:"Le code n'est pas lié à ton compte. Désinstalle puis réinstalle l'application, et crée un nouveau code.", codeAttente:"Trop d'essais. Réessaie dans {s} s.", codeAnnuler:"Annuler", bioNom:"Empreinte", bioOn:"Utiliser l'empreinte digitale", bioOff:"Ne plus utiliser l'empreinte", bioTitre:"Soya message", bioAnnuler:"Utiliser le code", bioAsk:"Utiliser aussi l'empreinte digitale pour ouvrir l'application ?", bioOui:"Oui", appVoc:"Appel vocal", appVid:"Appel vidéo", appSonne:"Ça sonne…", appEntrant:"Appel entrant", appEntrantVid:"Appel vidéo entrant", appConnexion:"Connexion…", appRefus:"Appel refusé", appOcc:"Occupé", appPasRep:"Pas de réponse", appFin:"Appel terminé", appManque:"Appel manqué", appPerdu:"Connexion perdue", appMicro:"Autorise le micro (et la caméra) pour appeler.", appIndispo:"Appels indisponibles sur ce téléphone.", okProfil:'Profil enregistré.', okSec:'Sécurité mise à jour.', errConfirm:'Les nouveaux mots de passe ne correspondent pas (6+ caractères).', errNeedCur:'Entre ton mot de passe actuel.',
@@ -278,7 +317,7 @@ const D = {
     envoyer:'Send', noMembers:'No other members yet.', startHint:'Tap a member above to start a chat.', noMsg:'No messages yet.',
     reglages:'Settings', theme:'Theme', sombre:'Dark', clair:'Light', auto:'Auto', langue:'Language', deco:'Log out', sary:'Photo', errSary:'Could not send the photo. Check that the Storage SQL was run in Supabase.', n1:'{nom} sent a message', nN:'{nom} sent {n} messages', g1:'A member sent a message', gN:'Members sent {n} messages', taille:'Display size', tKely:'Small', tNorm:'Normal', tGrand:'Large', tTresGrand:'Extra large',
     pleine:"This chat has reached 150 messages. Delete the chat and start a new one? Messages will be permanently deleted, including in Supabase.", fafana:'Delete', tsia:'No', errEff:"Could not delete in Supabase: add the DELETE policy (see the SQL file).",
-    retour:'Back', chercher:'Search', groupe:'Group chat', groupeDesc:'Visible to all members', telecharger:'Save image', fermer:'Close',
+    retour:'Back', gAppel:'Group video call', gEnCours:'Video call in progress', gRejoindre:'Join', gIgnorer:'Dismiss', gLance:' started a group video call', gPlein:'The call is full (8 participants max).', gMoi:'Me', gSeul:'Waiting for other members…', chercher:'Search', groupe:'Group chat', groupeDesc:'Visible to all members', telecharger:'Save image', fermer:'Close',
     profil:'Profile', changerPhoto:'Change photo', retirerPhoto:'Remove photo', enregistrer:'Save', securite:'Security',
     phTelNew:'New number (10 digits)', phMdpCur:'Current password', phMdpNew:'New password (6+ characters)', phMdpNew2:'Confirm new password',
     codeTitre:"Access code", codeNote:"Asked every time the app is opened. Stored only on this phone, never on Supabase.", codeOn:"Code on", codeOff:"Code off", codeActiver:"Turn on code", codeChanger:"Change code", codeDesactiver:"Turn off code", codeSaisir:"Enter your code", codeNouveau:"Choose a 4-digit code", codeConfirm:"Confirm the code", codeActuel:"Enter your current code", codeMauvais:"Wrong code", codeDiff:"Codes do not match", codeOk:"Code saved.", codeOffOk:"Code turned off.", codeOublie:"Forgot code?", codeOublieMsg:"The code is not linked to your account. Uninstall and reinstall the app, then create a new code.", codeAttente:"Too many tries. Try again in {s}s.", codeAnnuler:"Cancel", bioNom:"Fingerprint", bioOn:"Use fingerprint", bioOff:"Stop using fingerprint", bioTitre:"Soya message", bioAnnuler:"Use code", bioAsk:"Also use your fingerprint to open the app?", bioOui:"Yes", appVoc:"Voice call", appVid:"Video call", appSonne:"Ringing…", appEntrant:"Incoming call", appEntrantVid:"Incoming video call", appConnexion:"Connecting…", appRefus:"Call declined", appOcc:"Busy", appPasRep:"No answer", appFin:"Call ended", appManque:"Missed call", appPerdu:"Connection lost", appMicro:"Allow the microphone (and camera) to call.", appIndispo:"Calls are not available on this phone.", okProfil:'Profile saved.', okSec:'Security updated.', errConfirm:'New passwords do not match (6+ characters).', errNeedCur:'Enter your current password.',
@@ -300,6 +339,8 @@ const $ = i => document.getElementById(i);
 const CONFIGURE = /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(SUPABASE_URL) && !/XXXXXXXX/.test(SUPABASE_URL) && SUPABASE_ANON_KEY.length > 40 && !/ILAY_ANON/.test(SUPABASE_ANON_KEY) && typeof supabase !== 'undefined';
 const sb = CONFIGURE ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 let moi = null, autre = null, reg = false, mode = 'login', canal = null;
+const G_MAX = 8;
+let gc = null, gCanal = null, gOk = false, gMembres = [], gNb = 0, gRingT = null, gSyncT = null, gToastT = null;
 
 const fmt = n => n.replace(/^(\d{3})(\d{2})(\d{3})(\d{2})$/, '$1 $2 $3 $4');
 function couleur(n){let h=0;for(const c of n)h=(h*31+c.codePointAt(0))%360;return `hsl(${h} 55% 40%)`}
@@ -367,7 +408,7 @@ async function afficher(){
   $('retour').hidden = !(moi && (autre || reg));
   const surListe = !!moi && !autre && !reg;
   $('rbtn').hidden = !surListe; $('gear').hidden = !surListe;
-  { const peut = !!moi && !!autre && !autre.groupe && !reg; $('appVoc').hidden = !peut; $('appVid').hidden = !peut; }
+  { const peut = !!moi && !!autre && !autre.groupe && !reg; $('appVoc').hidden = !peut; $('appVid').hidden = !peut; $('gAppel').hidden = !(moi && autre && autre.groupe && !reg); gBanRendre(); }
   $('avt').hidden = !autre || reg;
   $('avt').textContent = ''; if (autre && !reg) $('avt').append(avatar(autre.groupe ? '👥' : autre.nom, 34, autre.id));
   $('titre').textContent = !moi ? (mode === 'register' ? t('createTitle') : t('hiditra')) : reg ? t('reglages') : autre ? (autre.groupe ? t('groupe') : autre.nom) : t('mesazy');
@@ -406,7 +447,7 @@ async function listeConv(){
     const tx = document.createElement('div'); tx.className = 'tx';
     const nm = document.createElement('b'); nm.textContent = t('groupe');
     const sm = document.createElement('small'); const i = document.createElement('i');
-    i.textContent = dg ? ((dg.de === moi.id ? '' : (noms[dg.de] || '') + ': ') + apercu(dg.texte)) : t('groupeDesc'); sm.append(i);
+    i.textContent = dg ? ((dg.de === moi.id ? '' : (noms[dg.de] || '') + ': ') + apercu(dg.texte)) : t('groupeDesc'); if (gMembres.length) i.textContent = '📹 ' + t('gEnCours') + ' · ' + gMembres.length; sm.append(i);
     if (ng) { const bd = document.createElement('span'); bd.className = 'badge'; bd.textContent = ng; sm.prepend(bd); }
     tx.append(nm, sm); b.append(avatar('👥', 56, ''), tx); b.onclick = () => { autre = { ...GROUPE, nom: t('groupe') }; afficher(); }; C.append(b);
   }
@@ -720,9 +761,11 @@ function sonner(on, f){ clearInterval(sonTimer); sonTimer = null; if (!on) retur
 function appelsEcouter(){
   appelsStop();
   if (!sb || !moi) return;
+  gEcouter();
   canalAppels = sb.channel('appel-' + moi.id).on('broadcast', { event: 'sig' }, m => { try { recevoir((m && m.payload) || {}); } catch (e) {} }).subscribe();
 }
 function appelsStop(){
+  gStop();
   if (ap) terminer('', 'end');
   if (sb) { if (canalAppels) sb.removeChannel(canalAppels); for (const k in sortants) { try { sb.removeChannel(sortants[k].c); } catch (e) {} } }
   canalAppels = null; sortants = {};
@@ -803,7 +846,7 @@ async function prendreMedia(){
 
 // --- appelant ---
 async function appeler(video){
-  if (ap || !autre || autre.groupe || !moi) return;
+  if (ap || gc || !autre || autre.groupe || !moi) return;
   const id = Math.random().toString(36).slice(2) + Date.now().toString(36);
   ap = { id, avec: { id: autre.id, nom: autre.nom }, video: !!video, role: 'appelant', etat: 'sonne', pend: [], muet: false, cam: false, face: 'user', hp: !!video };
   montrer();
@@ -895,7 +938,7 @@ function recevoir(p){
   if (!moi || !p || !p.id || p.de === moi.id) return;
   if (p.t === 'invite') {
     if (finis.has(p.id)) return;
-    if (ap) { if (ap.id !== p.id) sig(p.de, { t: 'busy', id: p.id }); return; }
+    if (ap || gc) { if (!ap || ap.id !== p.id) sig(p.de, { t: 'busy', id: p.id }); return; }
     entrant(p); return;
   }
   if (!ap || ap.id !== p.id || ap.avec.id !== p.de) return;
@@ -950,6 +993,316 @@ $('apFlip').onclick = async () => {
   try { const r = $('apLoc').play(); r && r.catch && r.catch(() => {}); } catch (e) {}
 };
 
+
+// === APPEL VIDEO DE GROUPE (maillage WebRTC ; signalisation par Supabase Realtime, canal « appel-groupe ») ===
+// Tout membre connecté peut lancer l'appel ou le rejoindre à tout moment. Chaque participant envoie son flux à
+// chaque autre (maillage) : G_MAX participants au maximum pour rester fluide sur mobile.
+function gToast(x){ const e = $('gToast'); e.textContent = x; e.hidden = false; clearTimeout(gToastT); gToastT = setTimeout(() => { e.hidden = true; }, 3500); }
+
+function gEcouter(){
+  gStop();
+  if (!sb || !moi) return;
+  const c = gCanal = sb.channel('appel-groupe', { config: { broadcast: { self: false }, presence: { key: moi.id } } });
+  c.on('broadcast', { event: 'g' }, m => { try { gRecevoir((m && m.payload) || {}); } catch (e) {} })
+   .on('presence', { event: 'sync' }, () => { if (gCanal === c) { try { gSync(); } catch (e) {} } })
+   .subscribe(st => {
+     if (gCanal !== c) return;
+     gOk = st === 'SUBSCRIBED';
+     if (gOk && gc && gc.meta) { try { c.track(gc.meta); } catch (e) {} }
+   });
+}
+function gStop(){
+  if (gc) gQuitter();
+  if (sb && gCanal) { try { sb.removeChannel(gCanal); } catch (e) {} }
+  gCanal = null; gOk = false; gMembres = []; gNb = 0; gRingFermer(); gBanRendre();
+}
+function gEnvoyer(p){
+  if (!gCanal || !moi) return;
+  try { gCanal.send({ type: 'broadcast', event: 'g', payload: { ...p, de: moi.id, s: gc ? gc.id : undefined } }); } catch (e) {}
+}
+const gSig = (a, p) => gEnvoyer({ ...p, a });
+function gAnnoncer(){ const g = gc; if (!g) return; g.lastJoin = Date.now(); gEnvoyer({ t: 'join', nom: moi.nom, at: g.at }); }
+
+// --- qui est dans l'appel (présence) ---
+function gSync(){
+  const st = gCanal ? gCanal.presenceState() : {};
+  gMembres = Object.keys(st).filter(k => (st[k] || []).some(x => x && x.call)).map(k => {
+    const m = st[k].find(x => x && x.call); return { id: k, nom: m.nom || noms[k] || '' };
+  });
+  if (gc) gVerifier();
+  gBanRendre();
+  if (!gMembres.length) gRingFermer();
+  if (gMembres.length !== gNb) {
+    gNb = gMembres.length; clearTimeout(gSyncT);
+    if (moi && !autre && !reg) gSyncT = setTimeout(() => { if (moi && !autre && !reg) listeConv(); }, 400);
+  }
+}
+function gVerifier(){
+  const g = gc, ids = new Set(gMembres.map(m => m.id));
+  for (const id in g.peers) { const p = g.peers[id]; if (ids.has(id)) p.vu = true; else if (p.vu) gRetirer(id); }
+}
+function gBanRendre(){
+  const b = $('gBan'); if (!b) return;
+  const n = gMembres.length;
+  $('gAppel').classList.toggle('on', n > 0);
+  const show = !!moi && !!autre && !!autre.groupe && !reg && n > 0 && !gc;
+  b.hidden = !show; if (!show) return;
+  const noms3 = gMembres.map(x => x.nom).filter(Boolean);
+  $('gBanTxt').textContent = '📹 ' + t('gEnCours') + ' · ' + noms3.slice(0, 3).join(', ') + (noms3.length > 3 ? ' +' + (noms3.length - 3) : '');
+  $('gBanBtn').disabled = n >= G_MAX;
+}
+
+// --- sonnerie / invitation ---
+function gRingMontrer(p){
+  if (gc || ap || !moi) return;
+  const nom = p.nom || noms[p.de] || '';
+  $('gRingTxt').textContent = '📹 ' + nom + t('gLance');
+  $('gRing').hidden = false;
+  clearTimeout(gRingT); gRingT = setTimeout(gRingFermer, 40000);
+  sonner(true, 440);
+  try { const x = nom + t('gLance'); window.AndroidApp && window.AndroidApp.notifier('appel', x, x); } catch (e) {}
+}
+function gRingFermer(){
+  clearTimeout(gRingT);
+  const r = $('gRing'); if (!r || r.hidden) return;
+  r.hidden = true; if (!ap) sonner(false);
+}
+
+// --- interface de l'appel ---
+function gMontrer(){ $('gGrille').replaceChildren(); $('gcall').hidden = false; gMajUI(); }
+function gFermerUI(){ $('gcall').hidden = true; $('gGrille').replaceChildren(); }
+function gMajUI(){
+  const g = gc; if (!g) return;
+  const vid = !!(g.flux && g.flux.getVideoTracks().length);
+  $('gCam').hidden = !vid; $('gFlip').hidden = !(vid && g.cam);
+  $('gMic').innerHTML = g.muet ? ICO.micoff : ICO.mic; $('gMic').classList.toggle('on', !!g.muet);
+  $('gCam').innerHTML = g.cam ? ICO.cam : ICO.camoff; $('gCam').classList.toggle('on', !g.cam);
+  $('gHP').classList.toggle('on', !!g.hp);
+  const n = Object.keys(g.peers).length + 1, s = Math.max(0, Math.floor((Date.now() - g.debut) / 1000));
+  $('gTop').textContent = t('groupe') + ' · ' + n + ' · ' + String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  $('gSeul').hidden = n > 1;
+  const gr = $('gGrille'); gr.dataset.n = String(gr.children.length);
+}
+function gTuile(id, nom, flux, local){
+  const g = gc; if (g.tuiles[id]) return g.tuiles[id];
+  const el = document.createElement('div'); el.className = 'gt nocam';
+  const av = document.createElement('div'); av.className = 'gav'; av.append(avatar(nom || '?', 72, local ? moi.id : id));
+  const v = document.createElement('video'); v.autoplay = true; v.playsInline = true; v.muted = !!local;
+  if (local) v.style.transform = 'scaleX(-1)';
+  const nm = document.createElement('span'); nm.className = 'gn'; nm.textContent = local ? t('gMoi') : (nom || '');
+  const mi = document.createElement('span'); mi.className = 'gm'; mi.innerHTML = ICO.micoff; mi.hidden = true;
+  el.append(av, v, nm, mi);
+  const o = g.tuiles[id] = { el, v, mi, local: !!local, vt: null };
+  if (flux) v.srcObject = flux;
+  if (local) $('gGrille').prepend(el); else $('gGrille').append(el);
+  gTuileMaj(id); gMajUI();
+  return o;
+}
+function gTuileMaj(id){
+  const g = gc; if (!g) return; const o = g.tuiles[id]; if (!o) return;
+  let cam, muet;
+  if (o.local) { cam = g.cam; muet = g.muet; }
+  else { const e = g.etat[id] || {}; cam = !!(o.vt && !o.vt.muted && e.cam !== false); muet = !!e.muet; }
+  o.el.classList.toggle('nocam', !cam); o.mi.hidden = !muet;
+}
+function gTrack(id, e){
+  const g = gc; if (!g) return; const o = g.tuiles[id]; if (!o) return;
+  const s = e.streams && e.streams[0];
+  if (s) { if (o.v.srcObject !== s) o.v.srcObject = s; }
+  else { if (!o.v.srcObject) o.v.srcObject = new MediaStream(); if (!o.v.srcObject.getTracks().includes(e.track)) o.v.srcObject.addTrack(e.track); }
+  if (e.track.kind === 'video') { o.vt = e.track; e.track.onmute = e.track.onunmute = () => gTuileMaj(id); }
+  gTuileMaj(id);
+  try { const r = o.v.play(); r && r.catch && r.catch(() => {}); } catch (x) {}
+}
+
+// --- média local ---
+async function gMedia(){
+  const g = gc;
+  const audio = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+  let flux = null;
+  try { flux = await navigator.mediaDevices.getUserMedia({ audio, video: { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 360 }, frameRate: { ideal: 20 } } }); } catch (e) { flux = null; }
+  if (!flux) flux = await navigator.mediaDevices.getUserMedia({ audio, video: false });
+  if (gc !== g) { flux.getTracks().forEach(k => k.stop()); throw new Error('annule'); }
+  g.flux = flux; g.cam = flux.getVideoTracks().length > 0;
+  gTuile('moi', moi.nom, flux, true);
+}
+
+// --- rejoindre / quitter ---
+async function gRejoindre(){
+  if (gc || ap || !moi) return;
+  if (!apiAppel()) return gToast(t('appIndispo'));
+  if (!gCanal || !gOk) return gToast(t('appPerdu'));
+  if (gMembres.length >= G_MAX) return gToast(t('gPlein'));
+  const premier = gMembres.length === 0;
+  gRingFermer();
+  const g = gc = { id: Math.random().toString(36).slice(2) + Date.now().toString(36), at: Date.now(), peers: {}, orph: {}, etat: {}, tuiles: {}, flux: null, muet: false, cam: false, face: 'user', hp: true, debut: Date.now(), lastJoin: 0, k: 0 };
+  gMontrer();
+  try { await gMedia(); } catch (e) { if (gc === g) { gc = null; gFermerUI(); gToast(t('appMicro')); } return; }
+  if (gc !== g) return;
+  audioNatif(true, g.hp);
+  g.meta = { call: true, nom: moi.nom, at: g.at, s: g.id };
+  try { await gCanal.track(g.meta); } catch (e) {}
+  if (gc !== g) return;
+  gAnnoncer();
+  if (premier) gEnvoyer({ t: 'ring', nom: moi.nom });
+  g.tick = setInterval(() => { if (gc === g) gTick(); }, 1000);
+  gMajUI(); gBanRendre();
+}
+function gQuitter(){
+  const g = gc; if (!g) return;
+  gEnvoyer({ t: 'leave' });
+  gc = null; clearInterval(g.tick);
+  for (const id in g.peers) { const p = g.peers[id]; clearTimeout(p.dc); p.pc.onconnectionstatechange = null; p.pc.onicecandidate = null; p.pc.ontrack = null; try { p.pc.close(); } catch (e) {} }
+  try { g.flux && g.flux.getTracks().forEach(k => k.stop()); } catch (e) {}
+  try { gCanal && gCanal.untrack(); } catch (e) {}
+  audioNatif(false); gFermerUI(); gBanRendre();
+}
+function gTick(){
+  const g = gc; gMajUI();
+  if (++g.k % 3) return;
+  let manque = false;
+  for (const m of gMembres) if (m.id !== moi.id && !g.peers[m.id]) manque = true;
+  for (const id in g.peers) {
+    const p = g.peers[id], s = p.pc.connectionState;
+    if (s === 'failed' || s === 'closed' || (!p.ok && Date.now() - p.t0 > 25000)) { gRetirer(id); manque = true; }
+  }
+  if (manque && Date.now() - g.lastJoin > 2500) gAnnoncer();
+}
+
+// --- connexions pair à pair ---
+function gPeer(id, nom, s, offerer){
+  const g = gc, pc = new RTCPeerConnection({ iceServers: ICE });
+  const p = g.peers[id] = { pc, nom, s, offerer: !!offerer, pend: [], t0: Date.now(), ok: false, vu: false, dc: null };
+  g.flux.getTracks().forEach(k => pc.addTrack(k, g.flux));
+  if (!g.flux.getVideoTracks().length) { try { pc.addTransceiver('video', { direction: 'recvonly' }); } catch (e) {} }
+  pc.onicecandidate = e => { if (e.candidate && gc === g && g.peers[id] === p) gSig(id, { t: 'ice', c: e.candidate.toJSON ? e.candidate.toJSON() : e.candidate }); };
+  pc.ontrack = e => gTrack(id, e);
+  pc.onconnectionstatechange = () => {
+    if (gc !== g || g.peers[id] !== p) return;
+    const st = pc.connectionState;
+    if (st === 'connected') { p.ok = true; clearTimeout(p.dc); gDebit(pc); gSig(id, { t: 'st', cam: g.cam, muet: g.muet }); gMajUI(); }
+    else if (st === 'failed') gRetirer(id);
+    else if (st === 'disconnected') { clearTimeout(p.dc); p.dc = setTimeout(() => { if (gc === g && g.peers[id] === p && pc.connectionState !== 'connected') gRetirer(id); }, 8000); }
+  };
+  gTuile(id, nom || noms[id] || '');
+  return p;
+}
+function gDebit(pc){
+  try {
+    pc.getSenders().forEach(s => {
+      if (!s.track || s.track.kind !== 'video') return;
+      const pa = s.getParameters(); pa.encodings = pa.encodings && pa.encodings.length ? pa.encodings : [{}];
+      pa.encodings[0].maxBitrate = 350000; s.setParameters(pa).catch(() => {});
+    });
+  } catch (e) {}
+}
+function gRetirer(id){
+  const g = gc; if (!g) return;
+  const p = g.peers[id];
+  if (p) { clearTimeout(p.dc); p.pc.onconnectionstatechange = null; p.pc.onicecandidate = null; p.pc.ontrack = null; try { p.pc.close(); } catch (e) {} delete g.peers[id]; }
+  const o = g.tuiles[id]; if (o) { try { o.v.srcObject = null; } catch (e) {} o.el.remove(); delete g.tuiles[id]; }
+  delete g.etat[id];
+  gMajUI();
+}
+async function gViderIce(p){
+  const l = p.pend; p.pend = [];
+  for (const c of l) { try { await p.pc.addIceCandidate(c); } catch (e) {} }
+}
+async function gOffre(id){
+  const g = gc, p = g.peers[id];
+  try {
+    const o = await p.pc.createOffer(); await p.pc.setLocalDescription(o);
+    gSig(id, { t: 'offer', nom: moi.nom, sdp: p.pc.localDescription.sdp });
+  } catch (e) { if (gc === g) gRetirer(id); }
+}
+
+// --- messages reçus ---
+function gRecevoir(p){
+  if (!moi || !p || p.de === moi.id) return;
+  if (p.a && p.a !== moi.id) return;
+  if (p.t === 'ring') { gRingMontrer(p); return; }
+  const g = gc; if (!g || !g.flux) return;
+  const id = p.de;
+  switch (p.t) {
+    case 'join': {
+      let ex = g.peers[id];
+      if (ex && ex.s !== p.s) { gRetirer(id); ex = null; }
+      if (ex) return;                                         // déjà connecté ou en cours
+      if (Object.keys(g.peers).length >= G_MAX - 1) return;
+      const offerer = g.at < p.at || (g.at === p.at && moi.id < id);   // le plus ancien dans l'appel appelle le nouveau
+      if (!offerer) { if (Date.now() - g.lastJoin > 1000) gAnnoncer(); return; }
+      gPeer(id, p.nom, p.s, true); gOffre(id);
+      break;
+    }
+    case 'offer': {
+      let ex = g.peers[id];
+      if (ex && ex.s !== p.s) { gRetirer(id); ex = null; }
+      if (ex) { if (ex.offerer) return; gRetirer(id); }
+      const pe = gPeer(id, p.nom, p.s, false), k = id + '|' + p.s;
+      pe.pend = g.orph[k] || []; delete g.orph[k];
+      (async () => {
+        try {
+          await pe.pc.setRemoteDescription({ type: 'offer', sdp: p.sdp }); await gViderIce(pe);
+          const r = await pe.pc.createAnswer(); await pe.pc.setLocalDescription(r);
+          gSig(id, { t: 'answer', nom: moi.nom, sdp: pe.pc.localDescription.sdp });
+        } catch (e) { if (gc === g) gRetirer(id); }
+      })();
+      break;
+    }
+    case 'answer': {
+      const ex = g.peers[id]; if (!ex || ex.s !== p.s || !ex.offerer) return;
+      (async () => {
+        try { await ex.pc.setRemoteDescription({ type: 'answer', sdp: p.sdp }); await gViderIce(ex); }
+        catch (e) { if (gc === g) gRetirer(id); }
+      })();
+      break;
+    }
+    case 'ice': {
+      const ex = g.peers[id];
+      if (ex && ex.s === p.s) { if (ex.pc.remoteDescription) ex.pc.addIceCandidate(p.c).catch(() => {}); else ex.pend.push(p.c); }
+      else { const k = id + '|' + p.s; (g.orph[k] = g.orph[k] || []).push(p.c); }
+      break;
+    }
+    case 'st': g.etat[id] = { cam: p.cam, muet: p.muet }; gTuileMaj(id); break;
+    case 'leave': { const ex = g.peers[id]; if (ex && ex.s === p.s) gRetirer(id); break; }
+  }
+}
+
+// --- boutons ---
+$('gMic').innerHTML = ICO.mic; $('gCam').innerHTML = ICO.cam; $('gFlip').innerHTML = ICO.flip; $('gHP').innerHTML = ICO.hp; $('gFin').innerHTML = ICO.raccro;
+$('gAppel').onclick = gRejoindre; $('gBanBtn').onclick = gRejoindre; $('gRingOk').onclick = gRejoindre; $('gRingNo').onclick = gRingFermer;
+$('gFin').onclick = gQuitter;
+$('gMic').onclick = () => {
+  const g = gc; if (!g || !g.flux) return;
+  g.muet = !g.muet; g.flux.getAudioTracks().forEach(k => { k.enabled = !g.muet; });
+  gEnvoyer({ t: 'st', cam: g.cam, muet: g.muet }); gTuileMaj('moi'); gMajUI();
+};
+$('gCam').onclick = () => {
+  const g = gc; if (!g || !g.flux) return;
+  g.cam = !g.cam; g.flux.getVideoTracks().forEach(k => { k.enabled = g.cam; });
+  gEnvoyer({ t: 'st', cam: g.cam, muet: g.muet }); gTuileMaj('moi'); gMajUI();
+};
+$('gHP').onclick = () => { const g = gc; if (!g) return; g.hp = !g.hp; audioNatif(true, g.hp); gMajUI(); };
+$('gFlip').onclick = async () => {
+  const g = gc; if (!g || !g.flux || g.flip) return;
+  g.flip = true;
+  const voulu = g.face === 'user' ? 'environment' : 'user';
+  const anc = g.flux.getVideoTracks()[0];
+  if (anc) { g.flux.removeTrack(anc); anc.stop(); }
+  let nt = null, face = voulu;
+  try { nt = (await ouvrirCamera(voulu)).getVideoTracks()[0]; }
+  catch (e) { try { face = g.face; nt = (await ouvrirCamera(face)).getVideoTracks()[0]; } catch (x) { nt = null; } }
+  g.flip = false;
+  if (!nt) return;
+  if (gc !== g) { nt.stop(); return; }
+  nt.enabled = g.cam; g.face = face; g.flux.addTrack(nt);
+  for (const id in g.peers) {
+    const pc = g.peers[id].pc;
+    try { const snd = pc.getSenders().find(x => x.track && x.track.kind === 'video') || pc.getSenders().find(x => !x.track); if (snd) await snd.replaceTrack(nt); } catch (e) {}
+  }
+  const o = g.tuiles['moi'];
+  if (o) { o.v.srcObject = null; o.v.srcObject = g.flux; o.v.style.transform = face === 'user' ? 'scaleX(-1)' : 'none'; try { const r = o.v.play(); r && r.catch && r.catch(() => {}); } catch (e) {} }
+};
 
 // === CODE D'ACCES : local uniquement (localStorage), jamais envoyé à Supabase ===
 // Réinstaller l'application efface ce code : il faut alors en créer un nouveau.
