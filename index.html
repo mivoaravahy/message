@@ -1,13 +1,15 @@
 <!DOCTYPE html>
-<html lang="mg">
+<html lang="mg" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <title>Resaka eo amin'ny mpikambana</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-:root{--fond:#242526;--carte:#242526;--texte:#e4e6eb;--gris:#b0b3b8;--a:#0084ff;--b:#3a3b3c;--er:#ff6b6b;--badge:#e41e3f}
+:root{--fond:#242526;--carte:#242526;--texte:#e4e6eb;--gris:#b0b3b8;--a:#0084ff;--b:#3a3b3c;--er:#ff6b6b;--badge:#e41e3f;--page:#18191a}
+html[data-theme=light]{--fond:#fff;--carte:#fff;--texte:#050505;--gris:#65676b;--b:#f0f2f5;--er:#c62828;--page:#e4e6eb}
+@media (prefers-color-scheme:light){html[data-theme=auto]{--fond:#fff;--carte:#fff;--texte:#050505;--gris:#65676b;--b:#f0f2f5;--er:#c62828;--page:#e4e6eb}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#18191a;color:var(--texte);font:16px/1.4 system-ui,sans-serif}
+body{margin:0;background:var(--page);color:var(--texte);font:16px/1.4 system-ui,sans-serif}
 .app{max-width:520px;height:100vh;height:100dvh;margin:auto;display:flex;flex-direction:column;background:var(--carte)}
 [hidden]{display:none!important}
 header{display:flex;align-items:center;gap:6px;padding:10px 14px}
@@ -17,7 +19,6 @@ button{font:inherit;border:0;background:transparent;color:var(--texte);cursor:po
 .ico{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none}
 .ico svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .ico:active{background:var(--b)}
-.pill{background:var(--b);border-radius:18px;padding:6px 12px;font-size:14px}
 .principal{background:var(--a);color:#fff;border-radius:22px;padding:0 18px;font-weight:600}
 form{display:flex;gap:8px}
 input{flex:1;min-width:0;font:inherit;padding:11px 16px;border-radius:22px;border:0;background:var(--b);color:var(--texte)}
@@ -32,6 +33,13 @@ input:focus{outline:2px solid var(--a)}
 #sbnote{padding:10px 14px;border:1px solid var(--er);border-radius:12px;color:var(--er);font-size:14px}
 button:disabled{opacity:.5;cursor:not-allowed}
 .lien{padding:0;color:var(--a);font-size:13px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{background:var(--b);border-radius:18px;padding:8px 14px;font-size:14px;border:2px solid transparent}
+.seg button.on{border-color:var(--a);color:var(--a);font-weight:600}
+.seg.petit{justify-content:center}.seg.petit button{padding:4px 10px;font-size:12px}
+#reglages{padding:8px 16px;gap:22px;overflow-y:auto}
+#reglages h2{margin:0 0 10px;font-size:15px;color:var(--gris);font-weight:600}
+.danger{background:var(--b);color:var(--er);border-radius:12px;padding:13px;font-weight:600}
 .av{border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;flex:none}
 #rech{margin:0 14px 8px;flex:none}
 #liste{overflow-y:auto}
@@ -48,8 +56,10 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .badge{background:var(--badge);color:#fff;border-radius:50%;min-width:20px;height:20px;font-size:12px;display:inline-grid;place-items:center;flex:none;padding:0 5px}
 #fil{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
 .msg{max-width:78%;padding:8px 13px;border-radius:18px;background:var(--b);align-self:flex-start;overflow-wrap:anywhere}
-.tk{font-size:11px;margin-left:8px;opacity:.75;white-space:nowrap}
-.tk.lu{opacity:1;color:#8affc1;font-weight:700}
+.tk{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;margin-left:8px;font-size:11px;line-height:1;vertical-align:middle;background:rgba(255,255,255,.3);color:#fff;flex:none}
+.tk.lu{background:#22c55e}
+.conv .tk{margin:0;background:var(--gris)}
+.conv .tk.lu{background:#22c55e}
 .msg.moi{align-self:flex-end;background:var(--a);color:#fff}
 #envoi{padding:10px 12px;align-items:center}
 #envoi .principal{height:40px}
@@ -58,32 +68,44 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <body>
 <main class="app">
   <header>
-    <button type="button" id="retour" class="ico" aria-label="Miverina" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <h1><span id="avt" hidden></span><span id="titre">Hiditra</span></h1>
-    <button type="button" id="rbtn" class="ico" aria-label="Hikaroka" hidden><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
-    <button type="button" id="sortir" class="pill" hidden>Hiala</button>
+    <button type="button" id="retour" class="ico" data-al="retour" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h1><span id="avt" hidden></span><span id="titre"></span></h1>
+    <button type="button" id="rbtn" class="ico" data-al="chercher" hidden><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+    <button type="button" id="gear" class="ico" data-al="reglages" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </header>
   <section class="page" id="entree">
-    <div id="sbnote" role="alert" hidden>Tsy mbola mifandray amin'ny Supabase ity pejy ity, ka <b>tsy afaka mamorona kaonty na miditra</b> mandra-pametrahana ny Project URL sy ny anon key ao amin'ny <code>index.html</code>.</div>
+    <div id="sbnote" role="alert" data-ih="notConfigured" hidden></div>
     <form id="login">
-      <input id="nom" maxlength="20" autocomplete="off" placeholder="Anaranao" hidden>
-      <input id="tel" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="Laharana finday (10 isa)" required>
-      <input id="mdp" type="password" minlength="6" autocomplete="current-password" placeholder="Tenimiafina (6+ litera)" required>
-      <button class="principal" id="go">Hiditra</button>
+      <input id="nom" maxlength="20" autocomplete="off" data-ph="phNom" hidden>
+      <input id="tel" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" data-ph="phTel" required>
+      <input id="mdp" type="password" minlength="6" autocomplete="current-password" data-ph="phMdp" required>
+      <button class="principal" id="go"></button>
     </form>
     <p id="err" role="alert"></p>
-    <p><span id="q">Mbola tsy manana kaonty?</span> <button type="button" class="lien" id="sw">Mamorona</button></p>
+    <p><span id="q"></span> <button type="button" class="lien" id="sw"></button></p>
+    <div class="seg petit"><button type="button" data-lang="fr">Français</button><button type="button" data-lang="mg">Malagasy</button><button type="button" data-lang="en">English</button></div>
   </section>
   <section class="page" id="liste" hidden>
-    <input id="rech" placeholder="Hikaroka mpikambana…" hidden>
+    <input id="rech" data-ph="phRech" hidden>
     <div id="histoires"></div>
     <div id="convs"></div>
+  </section>
+  <section class="page" id="reglages" hidden>
+    <div><h2 data-i="theme"></h2><div class="seg">
+      <button type="button" data-theme="dark" data-i="sombre"></button>
+      <button type="button" data-theme="light" data-i="clair"></button>
+      <button type="button" data-theme="auto" data-i="auto"></button></div></div>
+    <div><h2 data-i="langue"></h2><div class="seg">
+      <button type="button" data-lang="fr">Français</button>
+      <button type="button" data-lang="mg">Malagasy</button>
+      <button type="button" data-lang="en">English</button></div></div>
+    <button type="button" class="danger" id="sortir" data-i="deco"></button>
   </section>
   <section class="page" id="chat" hidden>
     <div id="fil" aria-live="polite"></div>
     <form id="envoi">
-      <input id="texte" autocomplete="off" maxlength="2000" placeholder="Soraty ny hafatra…">
-      <button class="principal">Alefa</button>
+      <input id="texte" autocomplete="off" maxlength="2000" data-ph="phMsg">
+      <button class="principal" data-i="envoyer"></button>
     </form>
   </section>
 </main>
@@ -95,23 +117,78 @@ const SUPABASE_ANON_KEY = 'sb_publishable_dg0KdIQ_wFoUNwRvsRGqLQ_P62xaYs4';
 // ======================================================
 const DOMAINE = '@mepass.mg'; // e-mail miafina ampiasaina ho an'ny laharana (tsy ho hita)
 
+const D = {
+  mg: {
+    mesazy:'Mesazy', hiditra:'Hiditra', mamorona:'Mamorona', morona:'Hamorona kaonty', createTitle:'Mamorona kaonty',
+    noAcc:'Mbola tsy manana kaonty?', hasAcc:'Efa manana kaonty?',
+    phNom:'Anaranao', phTel:'Laharana finday (10 isa)', phMdp:'Tenimiafina (6+ litera)', phRech:'Hikaroka mpikambana…', phMsg:'Soraty ny hafatra…',
+    envoyer:'Alefa', noMembers:'Tsy mbola misy mpikambana hafa.', startHint:'Tsindrio ny mpikambana iray eo ambony hanombohana resaka.', noMsg:'Tsy mbola misy hafatra.',
+    reglages:'Fandrindrana', theme:'Lohahevitra', sombre:'Maizina', clair:'Mazava', auto:'Ho azy', langue:'Fiteny', deco:'Hiala',
+    retour:'Miverina', chercher:'Hikaroka',
+    notConfigured:"Tsy mbola mifandray amin'ny Supabase ity pejy ity, ka <b>tsy afaka mamorona kaonty na miditra</b> mandra-pametrahana ny Project URL sy ny anon key ao amin'ny <code>index.html</code>.",
+    badPhone:'Laharana tsy mety: 10 isa tsara (oh: 034 12 345 67).', needName:'Soraty ny anaranao.', exists:'Efa misy kaonty ity laharana ity.',
+    badLogin:'Laharana na tenimiafina diso.', existsOther:'Efa misy kaonty ity laharana ity (tenimiafina hafa angamba). Miova amin\'ny "Hiditra".', existsLogin:'Efa misy kaonty ity laharana ity. Tsindrio "Hiditra".',
+    confirmEmail:'Ao amin\'ny Supabase: vonoy ny "Confirm email" (Authentication > Providers > Email).', noProfile:'Tsy hita ny mombamomba anao.'
+  },
+  fr: {
+    mesazy:'Messages', hiditra:'Connexion', mamorona:'Créer', morona:'Créer un compte', createTitle:'Créer un compte',
+    noAcc:'Pas encore de compte ?', hasAcc:'Déjà un compte ?',
+    phNom:'Ton nom', phTel:'Numéro de téléphone (10 chiffres)', phMdp:'Mot de passe (6+ caractères)', phRech:'Rechercher un membre…', phMsg:'Écrire un message…',
+    envoyer:'Envoyer', noMembers:"Pas encore d'autres membres.", startHint:'Touche un membre ci-dessus pour démarrer une discussion.', noMsg:'Aucun message pour le moment.',
+    reglages:'Paramètres', theme:'Thème', sombre:'Sombre', clair:'Clair', auto:'Auto', langue:'Langue', deco:'Se déconnecter',
+    retour:'Retour', chercher:'Rechercher',
+    notConfigured:"Cette page n'est pas reliée à Supabase : <b>impossible de créer un compte ou de se connecter</b> tant que l'URL du projet et la clé anon ne sont pas renseignées dans <code>index.html</code>.",
+    badPhone:'Numéro invalide : 10 chiffres exactement (ex. 034 12 345 67).', needName:'Entre ton nom.', exists:'Un compte existe déjà avec ce numéro.',
+    badLogin:'Numéro ou mot de passe incorrect.', existsOther:'Un compte existe déjà avec ce numéro (autre mot de passe ?). Passe par « Connexion ».', existsLogin:'Un compte existe déjà avec ce numéro. Touche « Connexion ».',
+    confirmEmail:'Dans Supabase : désactive « Confirm email » (Authentication > Providers > Email).', noProfile:'Profil introuvable.'
+  },
+  en: {
+    mesazy:'Messages', hiditra:'Log in', mamorona:'Sign up', morona:'Create account', createTitle:'Create account',
+    noAcc:"Don't have an account?", hasAcc:'Already have an account?',
+    phNom:'Your name', phTel:'Phone number (10 digits)', phMdp:'Password (6+ characters)', phRech:'Search members…', phMsg:'Write a message…',
+    envoyer:'Send', noMembers:'No other members yet.', startHint:'Tap a member above to start a chat.', noMsg:'No messages yet.',
+    reglages:'Settings', theme:'Theme', sombre:'Dark', clair:'Light', auto:'Auto', langue:'Language', deco:'Log out',
+    retour:'Back', chercher:'Search',
+    notConfigured:'This page is not connected to Supabase, so <b>you cannot sign up or log in</b> until the project URL and anon key are set in <code>index.html</code>.',
+    badPhone:'Invalid number: exactly 10 digits (e.g. 034 12 345 67).', needName:'Enter your name.', exists:'An account already exists for this number.',
+    badLogin:'Wrong number or password.', existsOther:'An account already exists for this number (different password?). Use "Log in".', existsLogin:'An account already exists for this number. Tap "Log in".',
+    confirmEmail:'In Supabase: turn off "Confirm email" (Authentication > Providers > Email).', noProfile:'Profile not found.'
+  }
+};
+const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; };
+let lang = store('lang'); if (!D[lang]) lang = 'mg';
+let theme = store('theme'); if (!['dark', 'light', 'auto'].includes(theme)) theme = 'dark';
+const t = k => D[lang][k] ?? D.mg[k] ?? k;
+
 const $ = i => document.getElementById(i);
 const CONFIGURE = /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(SUPABASE_URL) && !/XXXXXXXX/.test(SUPABASE_URL) && SUPABASE_ANON_KEY.length > 40 && !/ILAY_ANON/.test(SUPABASE_ANON_KEY);
 const sb = CONFIGURE ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
-let moi = null, autre = null, mode = 'login', canal = null;
+let moi = null, autre = null, reg = false, mode = 'login', canal = null;
 
-const fmt = t => t.replace(/^(\d{3})(\d{2})(\d{3})(\d{2})$/, '$1 $2 $3 $4');
+const fmt = n => n.replace(/^(\d{3})(\d{2})(\d{3})(\d{2})$/, '$1 $2 $3 $4');
 function couleur(n){let h=0;for(const c of n)h=(h*31+c.codePointAt(0))%360;return `hsl(${h} 55% 40%)`}
-const mesErr = m => /Invalid login/i.test(m) ? 'Laharana na tenimiafina diso.'
-  : /already registered|already been registered/i.test(m) ? 'Efa misy kaonty ity laharana ity.'
-  : /duplicate|unique/i.test(m) ? 'Efa misy kaonty ity laharana ity.' : m;
+const mesErr = m => /Invalid login/i.test(m) ? t('badLogin')
+  : /already registered|already been registered|duplicate|unique/i.test(m) ? t('exists') : m;
+
+function appliquer(){
+  document.documentElement.lang = lang;
+  document.documentElement.dataset.theme = theme;
+  for (const e of document.querySelectorAll('[data-i]')) e.textContent = t(e.dataset.i);
+  for (const e of document.querySelectorAll('[data-ih]')) e.innerHTML = t(e.dataset.ih);
+  for (const e of document.querySelectorAll('[data-ph]')) e.placeholder = t(e.dataset.ph);
+  for (const e of document.querySelectorAll('[data-al]')) e.setAttribute('aria-label', t(e.dataset.al));
+  for (const e of document.querySelectorAll('button[data-lang]')) e.classList.toggle('on', e.dataset.lang === lang);
+  for (const e of document.querySelectorAll('button[data-theme]')) e.classList.toggle('on', e.dataset.theme === theme);
+  formulaire();
+  afficher();
+}
 
 function formulaire(){
   const r = mode === 'register';
   $('nom').hidden = !r; $('nom').required = r;
-  $('go').textContent = r ? 'Hamorona kaonty' : 'Hiditra';
-  $('q').textContent = r ? 'Efa manana kaonty?' : 'Mbola tsy manana kaonty?';
-  $('sw').textContent = r ? 'Hiditra' : 'Mamorona';
+  $('go').textContent = r ? t('morona') : t('hiditra');
+  $('q').textContent = r ? t('hasAcc') : t('noAcc');
+  $('sw').textContent = r ? t('hiditra') : t('mamorona');
   $('mdp').autocomplete = r ? 'new-password' : 'current-password';
   $('err').textContent = '';
   $('sbnote').hidden = CONFIGURE;
@@ -119,9 +196,6 @@ function formulaire(){
 }
 
 let vus = {};
-try { vus = JSON.parse(localStorage.getItem('vus') || '{}') || {}; } catch (e) {}
-const marquerVu = (id, n) => { vus[id] = Math.max(vus[id] || 0, n); try { localStorage.setItem('vus', JSON.stringify(vus)); } catch (e) {} };
-
 function avatar(nom, px){
   const a = document.createElement('span'); a.className = 'av'; a.style.cssText = `width:${px}px;height:${px}px;font-size:${px*0.42}px;background:${couleur(nom)}`;
   a.textContent = [...nom][0].toUpperCase(); return a;
@@ -129,15 +203,16 @@ function avatar(nom, px){
 
 async function afficher(){
   $('entree').hidden = !!moi;
-  $('liste').hidden = !moi || !!autre;
-  $('chat').hidden = !autre;
-  $('retour').hidden = !autre;
-  $('sortir').hidden = !moi || !!autre;
-  $('rbtn').hidden = !moi || !!autre;
-  $('avt').hidden = !autre;
-  $('avt').textContent = ''; if (autre) $('avt').append(avatar(autre.nom, 34));
-  $('titre').textContent = !moi ? (mode === 'register' ? 'Mamorona kaonty' : 'Hiditra') : autre ? autre.nom : 'Mesazy';
-  if (!moi) return;
+  $('reglages').hidden = !moi || !reg;
+  $('liste').hidden = !moi || !!autre || reg;
+  $('chat').hidden = !autre || reg;
+  $('retour').hidden = !(moi && (autre || reg));
+  const surListe = !!moi && !autre && !reg;
+  $('rbtn').hidden = !surListe; $('gear').hidden = !surListe;
+  $('avt').hidden = !autre || reg;
+  $('avt').textContent = ''; if (autre && !reg) $('avt').append(avatar(autre.nom, 34));
+  $('titre').textContent = !moi ? (mode === 'register' ? t('createTitle') : t('hiditra')) : reg ? t('reglages') : autre ? autre.nom : t('mesazy');
+  if (!moi || reg) return;
   if (!autre) { await listeConv(); return; }
   await chargerConv();
 }
@@ -167,15 +242,17 @@ async function listeConv(){
   for (const m of avecMsg) {
     const d = dernier[m.id], n = nouv[m.id] || 0;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'conv' + (n ? ' nouv' : '');
-    const t = document.createElement('div'); t.className = 'tx';
+    const tx = document.createElement('div'); tx.className = 'tx';
     const nm = document.createElement('b'); nm.textContent = m.nom;
     const sm = document.createElement('small'); const i = document.createElement('i');
-    i.textContent = (d.de === moi.id ? (d.lu ? '✓✓ ' : '✓ ') : '') + d.texte; sm.append(i);
+    i.textContent = d.texte; sm.append(i);
+    if (d.de === moi.id) { const k = document.createElement('span'); k.className = 'tk' + (d.lu ? ' lu' : ''); k.textContent = '✔'; sm.prepend(k); }
     if (n) { const g = document.createElement('span'); g.className = 'badge'; g.textContent = n; sm.prepend(g); }
-    t.append(nm, sm); b.append(avatar(m.nom, 56), t); b.onclick = () => { autre = m; afficher(); }; C.append(b);
+    tx.append(nm, sm); b.append(avatar(m.nom, 56), tx); b.onclick = () => { autre = m; afficher(); }; C.append(b);
   }
-  if (!pr.data.length) C.innerHTML = '<p class="note" style="padding:14px">Tsy mbola misy mpikambana hafa.</p>';
-  else if (!avecMsg.length && !q) C.innerHTML = '<p class="note" style="padding:14px">Tsindrio ny mpikambana iray eo ambony hanombohana resaka.</p>';
+  const note = k => { const p = document.createElement('p'); p.className = 'note'; p.style.padding = '14px'; p.textContent = t(k); C.append(p); };
+  if (!pr.data.length) note('noMembers');
+  else if (!avecMsg.length && !q) note('startHint');
 }
 
 async function chargerConv(){
@@ -186,11 +263,12 @@ async function chargerConv(){
   const fil = $('fil'); fil.textContent = '';
   if (error) { fil.textContent = error.message; return; }
   for (const x of data) {
-    const d = document.createElement('div'); d.className = 'msg' + (x.de === m ? ' moi' : ''); d.textContent = x.texte;
-    if (x.de === m) { const k = document.createElement('span'); k.className = 'tk' + (x.lu ? ' lu' : ''); k.textContent = x.lu ? '✓✓' : '✓'; d.append(k); }
+    const d = document.createElement('div'); d.className = 'msg' + (x.de === m ? ' moi' : '');
+    d.textContent = x.texte;
+    if (x.de === m) { const k = document.createElement('span'); k.className = 'tk' + (x.lu ? ' lu' : ''); k.textContent = '✔'; d.append(k); }
     fil.append(d);
   }
-  if (!data.length) { const p = document.createElement('p'); p.className = 'note'; p.textContent = 'Tsy mbola misy hafatra.'; fil.append(p); }
+  if (!data.length) { const p = document.createElement('p'); p.className = 'note'; p.textContent = t('noMsg'); fil.append(p); }
   else if (data.some(x => x.de === a && !x.lu)) sb.from('messages').update({ lu: true }).eq('a', m).eq('de', a).eq('lu', false).then(() => {});
   fil.scrollTop = fil.scrollHeight;
 }
@@ -199,15 +277,15 @@ function ecouter(){
   if (canal) sb.removeChannel(canal);
   canal = sb.channel('hafatra').on('postgres_changes',
     { event: 'INSERT', schema: 'public', table: 'messages', filter: `a=eq.${moi.id}` },
-    p => { if (autre) { if (p.new.de === autre.id) chargerConv(); } else if (moi) listeConv(); })
+    p => { if (reg) return; if (autre) { if (p.new.de === autre.id) chargerConv(); } else if (moi) listeConv(); })
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'messages', filter: `de=eq.${moi.id}` },
-    () => { if (autre) chargerConv(); else if (moi) listeConv(); }).subscribe();
+    () => { if (reg) return; if (autre) chargerConv(); else if (moi) listeConv(); }).subscribe();
 }
 
 async function entrer(user){
   const { data, error } = await sb.from('profiles').select('id,tel,nom').eq('id', user.id).maybeSingle();
-  if (error || !data) { $('err').textContent = error ? error.message : 'Tsy hita ny mombamomba anao.'; await sb.auth.signOut(); return; }
-  moi = data; autre = null; mode = 'login'; formulaire(); ecouter(); afficher();
+  if (error || !data) { $('err').textContent = error ? error.message : t('noProfile'); await sb.auth.signOut(); return; }
+  moi = data; autre = null; reg = false; mode = 'login'; formulaire(); ecouter(); afficher();
 }
 
 $('tel').oninput = () => { $('tel').value = $('tel').value.replace(/\D/g, '').slice(0, 10); };
@@ -218,23 +296,22 @@ $('login').onsubmit = async e => {
   if (!CONFIGURE) return;
   const err = $('err'), tel = $('tel').value, mdp = $('mdp').value, email = tel + DOMAINE;
   err.textContent = '';
-  if (!/^03[23478]\d{7}$/.test(tel)) { err.textContent = 'Laharana tsy mety: 10 isa tsara (oh: 034 12 345 67).'; return; }
+  if (!/^03[23478]\d{7}$/.test(tel)) { err.textContent = t('badPhone'); return; }
   $('go').disabled = true;
   try {
     if (mode === 'register') {
       const nom = $('nom').value.trim();
-      if (!nom) { err.textContent = 'Soraty ny anaranao.'; return; }
+      if (!nom) { err.textContent = t('needName'); return; }
       let { data, error } = await sb.auth.signUp({ email, password: mdp });
       if (error && /already registered|already been registered/i.test(error.message)) {
-        // Kaonty Auth efa misy (angamba tsy vita ny mombamomba tamin'ny andrana teo aloha): andramo hiditra
         const r = await sb.auth.signInWithPassword({ email, password: mdp });
-        if (r.error) { err.textContent = 'Efa misy kaonty ity laharana ity (tenimiafina hafa angamba). Miova amin\'ny "Hiditra".'; return; }
+        if (r.error) { err.textContent = t('existsOther'); return; }
         const ex = await sb.from('profiles').select('id').eq('id', r.data.user.id).maybeSingle();
-        if (ex.data) { await sb.auth.signOut(); err.textContent = 'Efa misy kaonty ity laharana ity. Tsindrio "Hiditra".'; return; }
+        if (ex.data) { await sb.auth.signOut(); err.textContent = t('existsLogin'); return; }
         data = r.data; error = null;
       }
       if (error) { err.textContent = mesErr(error.message); return; }
-      if (!data.session) { err.textContent = 'Ao amin\'ny Supabase: vonoy ny "Confirm email" (Authentication > Providers > Email).'; return; }
+      if (!data.session) { err.textContent = t('confirmEmail'); return; }
       const { error: e2 } = await sb.from('profiles').insert({ id: data.user.id, tel, nom });
       if (e2) { err.textContent = mesErr(e2.message); await sb.auth.signOut(); return; }
       $('mdp').value = ''; $('tel').value = ''; $('nom').value = '';
@@ -245,27 +322,30 @@ $('login').onsubmit = async e => {
       $('mdp').value = ''; $('tel').value = '';
       await entrer(data.user);
     }
-  } finally { $('go').disabled = false; }
+  } finally { $('go').disabled = !CONFIGURE; }
 };
 
 $('envoi').onsubmit = async e => {
   e.preventDefault();
-  const t = $('texte').value.trim(); if (!t || !autre) return;
+  const m = $('texte').value.trim(); if (!m || !autre) return;
   $('texte').value = '';
-  const { error } = await sb.from('messages').insert({ a: autre.id, texte: t });
-  if (error) { $('texte').value = t; alert(error.message); return; }
+  const { error } = await sb.from('messages').insert({ a: autre.id, texte: m });
+  if (error) { $('texte').value = m; alert(error.message); return; }
   chargerConv();
 };
 $('rbtn').onclick = () => { const r = $('rech'); r.hidden = !r.hidden; if (!r.hidden) r.focus(); else { r.value = ''; listeConv(); } };
 $('rech').oninput = () => listeConv();
-$('retour').onclick = () => { autre = null; $('texte').value = ''; afficher(); };
-$('sortir').onclick = async () => { if (sb) await sb.auth.signOut(); if (canal) sb.removeChannel(canal); moi = autre = null; afficher(); };
+$('gear').onclick = () => { reg = true; afficher(); };
+$('retour').onclick = () => { if (reg) reg = false; else { autre = null; $('texte').value = ''; } afficher(); };
+$('sortir').onclick = async () => { if (sb) await sb.auth.signOut(); if (canal && sb) sb.removeChannel(canal); moi = autre = null; reg = false; mode = 'login'; formulaire(); afficher(); };
+for (const b of document.querySelectorAll('button[data-lang]')) b.onclick = () => { lang = b.dataset.lang; store('lang', lang); appliquer(); };
+for (const b of document.querySelectorAll('button[data-theme]')) b.onclick = () => { theme = b.dataset.theme; store('theme', theme); appliquer(); };
 
-formulaire();
+appliquer();
 (async () => {
-  if (!CONFIGURE) { afficher(); return; }
+  if (!CONFIGURE) return;
   const { data } = await sb.auth.getSession();
-  if (data.session) await entrer(data.session.user); else afficher();
+  if (data.session) await entrer(data.session.user);
 })();
 </script>
 </body>
