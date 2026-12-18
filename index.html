@@ -38,6 +38,11 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .seg button.on{border-color:var(--a);color:var(--a);font-weight:600}
 .seg.petit{justify-content:center}.seg.petit button{padding:4px 10px;font-size:12px}
 #reglages{padding:8px 16px;gap:22px;overflow-y:auto}
+.bloc{display:flex;flex-direction:column;gap:8px}
+.ligneprof{display:flex;align-items:center;gap:14px}
+.sec{background:var(--b);border-radius:18px;padding:8px 14px;font-size:14px}
+.ok{color:#22c55e;font-size:13px;min-height:16px}.ko{color:var(--er);font-size:13px;min-height:16px}
+.av{background-size:cover;background-position:center}
 #reglages h2{margin:0 0 10px;font-size:15px;color:var(--gris);font-weight:600}
 .danger{background:var(--b);color:var(--er);border-radius:12px;padding:13px;font-weight:600}
 .avw{position:relative;display:inline-block;flex:none;line-height:0}
@@ -100,6 +105,21 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <div id="convs"></div>
   </section>
   <section class="page" id="reglages" hidden>
+    <div class="bloc"><h2 data-i="profil"></h2>
+      <div class="ligneprof"><span id="profAv"></span>
+        <div class="bloc"><button type="button" class="sec" id="btnPhoto" data-i="changerPhoto"></button>
+        <button type="button" class="sec" id="btnNoPhoto" data-i="retirerPhoto"></button></div></div>
+      <input id="photoIn" type="file" accept="image/*" hidden>
+      <input id="nomEdit" maxlength="20" autocomplete="off" data-ph="phNom">
+      <button type="button" class="principal" id="btnNom" style="padding:10px" data-i="enregistrer"></button>
+      <div id="profMsg" class="ok" role="status"></div></div>
+    <div class="bloc"><h2 data-i="securite"></h2>
+      <input id="telNew" type="tel" inputmode="numeric" maxlength="10" autocomplete="off" data-ph="phTelNew">
+      <input id="mdpNew" type="password" autocomplete="new-password" data-ph="phMdpNew">
+      <input id="mdpNew2" type="password" autocomplete="new-password" data-ph="phMdpNew2">
+      <input id="mdpCur" type="password" autocomplete="current-password" data-ph="phMdpCur">
+      <button type="button" class="principal" id="btnSec" style="padding:10px" data-i="enregistrer"></button>
+      <div id="secMsg" class="ok" role="status"></div></div>
     <div><h2 data-i="theme"></h2><div class="seg">
       <button type="button" data-theme="dark" data-i="sombre"></button>
       <button type="button" data-theme="light" data-i="clair"></button>
@@ -134,6 +154,10 @@ const D = {
     envoyer:'Alefa', noMembers:'Tsy mbola misy mpikambana hafa.', startHint:'Tsindrio ny mpikambana iray eo ambony hanombohana resaka.', noMsg:'Tsy mbola misy hafatra.',
     reglages:'Fandrindrana', theme:'Lohahevitra', sombre:'Maizina', clair:'Mazava', auto:'Ho azy', langue:'Fiteny', deco:'Hiala',
     retour:'Miverina', chercher:'Hikaroka', groupe:'Discu groupe', groupeDesc:"Hitan'ny mpikambana rehetra",
+    profil:'Mombamomba', changerPhoto:'Hanova sary', retirerPhoto:'Hanala ny sary', enregistrer:'Tehirizo', securite:'Fiarovana',
+    phTelNew:'Laharana vaovao (10 isa)', phMdpCur:'Tenimiafina ankehitriny', phMdpNew:'Tenimiafina vaovao (6+ litera)', phMdpNew2:'Avereno ny tenimiafina vaovao',
+    okProfil:'Voatahiry ny mombamomba.', okSec:'Voatahiry ny fiarovana.', errConfirm:'Tsy mitovy ny tenimiafina vaovao (6+ litera).', errNeedCur:'Soraty ny tenimiafina ankehitriny.',
+    errSecure:"Tsy nety nivadika ny laharana: vonoy ny « Secure email change » ao amin'ny Supabase (Authentication > Providers > Email).", errPhoto:'Sary tsy mety.',
     notConfigured:"Tsy mbola mifandray amin'ny Supabase ity pejy ity, ka <b>tsy afaka mamorona kaonty na miditra</b> mandra-pametrahana ny Project URL sy ny anon key ao amin'ny <code>index.html</code>.",
     badPhone:'Laharana tsy mety: 10 isa tsara (oh: 034 12 345 67).', needName:'Soraty ny anaranao.', exists:'Efa misy kaonty ity laharana ity.',
     badLogin:'Laharana na tenimiafina diso.', existsOther:'Efa misy kaonty ity laharana ity (tenimiafina hafa angamba). Miova amin\'ny "Hiditra".', existsLogin:'Efa misy kaonty ity laharana ity. Tsindrio "Hiditra".',
@@ -146,6 +170,10 @@ const D = {
     envoyer:'Envoyer', noMembers:"Pas encore d'autres membres.", startHint:'Touche un membre ci-dessus pour démarrer une discussion.', noMsg:'Aucun message pour le moment.',
     reglages:'Paramètres', theme:'Thème', sombre:'Sombre', clair:'Clair', auto:'Auto', langue:'Langue', deco:'Se déconnecter',
     retour:'Retour', chercher:'Rechercher', groupe:'Discussion de groupe', groupeDesc:'Visible par tous les membres',
+    profil:'Profil', changerPhoto:'Changer la photo', retirerPhoto:'Retirer la photo', enregistrer:'Enregistrer', securite:'Sécurité',
+    phTelNew:'Nouveau numéro (10 chiffres)', phMdpCur:'Mot de passe actuel', phMdpNew:'Nouveau mot de passe (6+ caractères)', phMdpNew2:'Confirmer le nouveau mot de passe',
+    okProfil:'Profil enregistré.', okSec:'Sécurité mise à jour.', errConfirm:'Les nouveaux mots de passe ne correspondent pas (6+ caractères).', errNeedCur:'Entre ton mot de passe actuel.',
+    errSecure:"Changement de numéro impossible : désactive « Secure email change » dans Supabase (Authentication > Providers > Email).", errPhoto:'Image invalide.',
     notConfigured:"Cette page n'est pas reliée à Supabase : <b>impossible de créer un compte ou de se connecter</b> tant que l'URL du projet et la clé anon ne sont pas renseignées dans <code>index.html</code>.",
     badPhone:'Numéro invalide : 10 chiffres exactement (ex. 034 12 345 67).', needName:'Entre ton nom.', exists:'Un compte existe déjà avec ce numéro.',
     badLogin:'Numéro ou mot de passe incorrect.', existsOther:'Un compte existe déjà avec ce numéro (autre mot de passe ?). Passe par « Connexion ».', existsLogin:'Un compte existe déjà avec ce numéro. Touche « Connexion ».',
@@ -158,6 +186,10 @@ const D = {
     envoyer:'Send', noMembers:'No other members yet.', startHint:'Tap a member above to start a chat.', noMsg:'No messages yet.',
     reglages:'Settings', theme:'Theme', sombre:'Dark', clair:'Light', auto:'Auto', langue:'Language', deco:'Log out',
     retour:'Back', chercher:'Search', groupe:'Group chat', groupeDesc:'Visible to all members',
+    profil:'Profile', changerPhoto:'Change photo', retirerPhoto:'Remove photo', enregistrer:'Save', securite:'Security',
+    phTelNew:'New number (10 digits)', phMdpCur:'Current password', phMdpNew:'New password (6+ characters)', phMdpNew2:'Confirm new password',
+    okProfil:'Profile saved.', okSec:'Security updated.', errConfirm:'New passwords do not match (6+ characters).', errNeedCur:'Enter your current password.',
+    errSecure:'Cannot change the number: turn off "Secure email change" in Supabase (Authentication > Providers > Email).', errPhoto:'Invalid image.',
     notConfigured:'This page is not connected to Supabase, so <b>you cannot sign up or log in</b> until the project URL and anon key are set in <code>index.html</code>.',
     badPhone:'Invalid number: exactly 10 digits (e.g. 034 12 345 67).', needName:'Enter your name.', exists:'An account already exists for this number.',
     badLogin:'Wrong number or password.', existsOther:'An account already exists for this number (different password?). Use "Log in".', existsLogin:'An account already exists for this number. Tap "Log in".',
@@ -207,13 +239,14 @@ function formulaire(){
 const CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const tick = lu => { const k = document.createElement('span'); k.className = 'tk' + (lu ? ' lu' : ''); k.innerHTML = CHECK; return k; };
 let enLigne = new Set(), canalPresence = null;
-const noms = {};
+const noms = {}, photos = {};
 const GROUPE = { groupe: true, id: '__groupe__' };
 const vuG = () => parseInt(store('vusG') || '0', 10) || 0;
 function avatar(nom, px, id){
   const w = document.createElement('span'); w.className = 'avw'; w.dataset.uid = id || '';
   const a = document.createElement('span'); a.className = 'av'; a.style.cssText = `width:${px}px;height:${px}px;font-size:${px*0.42}px;background:${couleur(nom)}`;
   a.textContent = [...nom][0].toUpperCase();
+  if (id && photos[id]) { a.style.backgroundImage = 'url("' + photos[id] + '")'; a.textContent = ''; }
   const p = document.createElement('span'); p.className = 'pt'; p.hidden = !(id && enLigne.has(id));
   w.append(a, p); return w;
 }
@@ -238,6 +271,7 @@ async function afficher(){
   $('avt').hidden = !autre || reg;
   $('avt').textContent = ''; if (autre && !reg) $('avt').append(avatar(autre.groupe ? '👥' : autre.nom, 34, autre.id));
   $('titre').textContent = !moi ? (mode === 'register' ? t('createTitle') : t('hiditra')) : reg ? t('reglages') : autre ? (autre.groupe ? t('groupe') : autre.nom) : t('mesazy');
+  if (moi && reg) profilRendre();
   if (!moi || reg) return;
   if (!autre) { await listeConv(); return; }
   await chargerConv();
@@ -245,13 +279,13 @@ async function afficher(){
 
 async function listeConv(){
   const [pr, ms, gm] = await Promise.all([
-    sb.from('profiles').select('id,tel,nom').neq('id', moi.id).order('nom'),
+    sb.from('profiles').select('id,tel,nom,photo').neq('id', moi.id).order('nom'),
     sb.from('messages').select('id,de,a,texte,lu').order('id', { ascending: false }).limit(500),
     sb.from('groupe_messages').select('id,de,texte').order('id', { ascending: false }).limit(200)
   ]);
   const H = $('histoires'), C = $('convs'); H.textContent = ''; C.textContent = '';
   if (pr.error) { C.textContent = pr.error.message; return; }
-  for (const p of pr.data) noms[p.id] = p.nom;
+  for (const p of pr.data) { noms[p.id] = p.nom; photos[p.id] = p.photo; }
   const q = $('rech').value.trim().toLowerCase();
   const membres = pr.data.filter(m => !q || m.nom.toLowerCase().includes(q) || m.tel.includes(q));
   const dernier = {}, nouv = {};
@@ -297,7 +331,7 @@ async function chargerGroupe(){
   const { data, error } = await sb.from('groupe_messages').select('id,de,texte').order('id').limit(300);
   const fil = $('fil'); fil.textContent = '';
   if (error) { fil.textContent = error.message; return; }
-  if (data.some(x => !noms[x.de])) { const r = await sb.from('profiles').select('id,nom'); for (const p of (r.data || [])) noms[p.id] = p.nom; }
+  if (data.some(x => !noms[x.de])) { const r = await sb.from('profiles').select('id,nom,photo'); for (const p of (r.data || [])) { noms[p.id] = p.nom; photos[p.id] = p.photo; } }
   for (const x of data) {
     const d = document.createElement('div'); d.className = 'msg'; d.textContent = x.texte;
     if (x.de === moi.id) { d.classList.add('moi'); fil.append(d); continue; }
@@ -341,9 +375,9 @@ function ecouter(){
 }
 
 async function entrer(user){
-  const { data, error } = await sb.from('profiles').select('id,tel,nom').eq('id', user.id).maybeSingle();
+  const { data, error } = await sb.from('profiles').select('id,tel,nom,photo').eq('id', user.id).maybeSingle();
   if (error || !data) { $('err').textContent = error ? error.message : t('noProfile'); await sb.auth.signOut(); return; }
-  moi = data; noms[data.id] = data.nom; autre = null; reg = false; mode = 'login'; formulaire(); ecouter(); presence(); afficher();
+  moi = data; noms[data.id] = data.nom; photos[data.id] = data.photo; autre = null; reg = false; mode = 'login'; formulaire(); ecouter(); presence(); afficher();
 }
 
 $('tel').oninput = () => { $('tel').value = $('tel').value.replace(/\D/g, '').slice(0, 10); };
@@ -393,6 +427,70 @@ $('envoi').onsubmit = async e => {
 };
 $('rbtn').onclick = () => { const r = $('rech'); r.hidden = !r.hidden; if (!r.hidden) r.focus(); else { r.value = ''; listeConv(); } };
 $('rech').oninput = () => listeConv();
+function profilRendre(){
+  const c = $('profAv'); c.textContent = ''; c.append(avatar(moi.nom, 72, moi.id));
+  $('nomEdit').value = moi.nom; $('telNew').placeholder = t('phTelNew') + ' · ' + fmt(moi.tel);
+}
+const msgOk = (id, k) => { const e = $(id); e.className = 'ok'; e.textContent = t(k); };
+const msgKo = (id, m) => { const e = $(id); e.className = 'ko'; e.textContent = m; };
+async function majProfil(champs){
+  const { error } = await sb.from('profiles').update(champs).eq('id', moi.id);
+  return error;
+}
+$('btnNom').onclick = async () => {
+  const n = $('nomEdit').value.trim();
+  if (!n) return msgKo('profMsg', t('needName'));
+  const er = await majProfil({ nom: n });
+  if (er) return msgKo('profMsg', er.message);
+  moi.nom = n; noms[moi.id] = n; profilRendre(); msgOk('profMsg', 'okProfil');
+};
+$('btnPhoto').onclick = () => $('photoIn').click();
+$('photoIn').onchange = async () => {
+  const f = $('photoIn').files[0]; $('photoIn').value = '';
+  if (!f) return;
+  try {
+    const bmp = await createImageBitmap(f), c = document.createElement('canvas'); c.width = c.height = 160;
+    const m = Math.min(bmp.width, bmp.height);
+    c.getContext('2d').drawImage(bmp, (bmp.width - m) / 2, (bmp.height - m) / 2, m, m, 0, 0, 160, 160);
+    const url = c.toDataURL('image/jpeg', 0.82);
+    const er = await majProfil({ photo: url });
+    if (er) return msgKo('profMsg', er.message);
+    moi.photo = url; photos[moi.id] = url; profilRendre(); msgOk('profMsg', 'okProfil');
+  } catch (e) { msgKo('profMsg', t('errPhoto')); }
+};
+$('btnNoPhoto').onclick = async () => {
+  const er = await majProfil({ photo: null });
+  if (er) return msgKo('profMsg', er.message);
+  moi.photo = null; photos[moi.id] = null; profilRendre(); msgOk('profMsg', 'okProfil');
+};
+$('telNew').oninput = () => { $('telNew').value = $('telNew').value.replace(/\D/g, '').slice(0, 10); };
+$('btnSec').onclick = async () => {
+  const cur = $('mdpCur').value, nt = $('telNew').value, np = $('mdpNew').value, nc = $('mdpNew2').value;
+  const chTel = !!nt && nt !== moi.tel, chPw = !!np;
+  if (!chTel && !chPw) return;
+  if (chTel && !/^03[23478]\d{7}$/.test(nt)) return msgKo('secMsg', t('badPhone'));
+  if (chPw && (np.length < 6 || np !== nc)) return msgKo('secMsg', t('errConfirm'));
+  if (!cur) return msgKo('secMsg', t('errNeedCur'));
+  $('btnSec').disabled = true;
+  try {
+    const v = await sb.auth.signInWithPassword({ email: moi.tel + DOMAINE, password: cur });
+    if (v.error) return msgKo('secMsg', t('badLogin'));
+    if (chPw) {
+      const r = await sb.auth.updateUser({ password: np });
+      if (r.error) return msgKo('secMsg', r.error.message);
+    }
+    if (chTel) {
+      const r = await sb.auth.updateUser({ email: nt + DOMAINE });
+      if (r.error) return msgKo('secMsg', mesErr(r.error.message));
+      if (r.data.user.email !== nt + DOMAINE) return msgKo('secMsg', t('errSecure'));
+      const er = await majProfil({ tel: nt });
+      if (er) return msgKo('secMsg', mesErr(er.message));
+      moi.tel = nt;
+    }
+    for (const id of ['mdpCur', 'telNew', 'mdpNew', 'mdpNew2']) $(id).value = '';
+    profilRendre(); msgOk('secMsg', 'okSec');
+  } finally { $('btnSec').disabled = false; }
+};
 $('gear').onclick = () => { reg = true; afficher(); };
 $('retour').onclick = () => { if (reg) reg = false; else { autre = null; $('texte').value = ''; } afficher(); };
 $('sortir').onclick = async () => { if (sb) await sb.auth.signOut(); if (canal && sb) sb.removeChannel(canal); if (canalPresence && sb) sb.removeChannel(canalPresence); canalPresence = null; enLigne = new Set(); moi = autre = null; reg = false; mode = 'login'; formulaire(); afficher(); };
