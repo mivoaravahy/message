@@ -99,6 +99,21 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .msg.img{padding:4px}
 .msg img{display:block;max-width:min(240px,100%);max-height:320px;border-radius:14px;cursor:pointer}
 #envoi .principal{height:40px}
+#appel{position:fixed;inset:0;z-index:30;background:#10131a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 56px) 20px calc(env(safe-area-inset-bottom,0px) + 28px)}
+#apDist{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#10131a;opacity:0;pointer-events:none}
+#appel.rv #apDist{opacity:1}
+#apLoc{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);right:14px;width:96px;height:128px;object-fit:cover;border-radius:12px;background:#222;transform:scaleX(-1);z-index:1;display:none;box-shadow:0 2px 10px rgba(0,0,0,.5)}
+#appel.lv #apLoc{display:block}
+#apInfo{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+#appel.rv #apAvt{display:none}
+#apNom{font-size:26px;font-weight:700;max-width:80vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#apEtat{opacity:.85;font-size:16px}
+#apBtns{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+.rond{width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;display:grid;place-items:center}
+.rond svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rond.on{background:#fff;color:#111}
+.rond.vert{background:#22c55e;color:#fff}
+.rond.rouge{background:#ef4444;color:#fff}
 #verrou{position:fixed;inset:0;z-index:40;background:var(--carte);color:var(--texte);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px}
 #verrou h2{margin:0;font-size:19px;font-weight:600;text-align:center}
 .pts{display:flex;gap:16px;padding:4px}
@@ -120,6 +135,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
   <header>
     <button type="button" id="retour" class="ico" data-al="retour" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <h1><span id="avt" hidden></span><span id="titre"></span></h1>
+    <button type="button" id="appVoc" class="ico" data-al="appVoc" hidden><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button>
+    <button type="button" id="appVid" class="ico" data-al="appVid" hidden><svg viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></button>
     <button type="button" id="rbtn" class="ico" data-al="chercher" hidden><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
     <button type="button" id="gear" class="ico" data-al="reglages" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </header>
@@ -188,6 +205,19 @@ button:disabled{opacity:.5;cursor:not-allowed}
     </form>
   </section>
 </main>
+<div id="appel" hidden>
+  <video id="apDist" autoplay playsinline></video>
+  <video id="apLoc" autoplay playsinline muted></video>
+  <div id="apInfo"><div id="apAvt"></div><div id="apNom"></div><div id="apEtat"></div></div>
+  <div id="apBtns">
+    <button type="button" class="rond" id="apMic" hidden></button>
+    <button type="button" class="rond" id="apCam" hidden></button>
+    <button type="button" class="rond" id="apFlip" hidden></button>
+    <button type="button" class="rond" id="apHP" hidden></button>
+    <button type="button" class="rond vert" id="apRep" hidden></button>
+    <button type="button" class="rond rouge" id="apFin"></button>
+  </div>
+</div>
 <div id="verrou" hidden>
   <h2 id="verrouTitre"></h2>
   <div class="pts" id="verrouPts"><i></i><i></i><i></i><i></i></div>
@@ -217,7 +247,7 @@ const D = {
     retour:'Miverina', chercher:'Hikaroka', groupe:'Discu groupe', groupeDesc:"Hitan'ny mpikambana rehetra", telecharger:"Tehirizo ny sary", fermer:'Akatony',
     profil:'Mombamomba', changerPhoto:'Hanova sary', retirerPhoto:'Hanala ny sary', enregistrer:'Tehirizo', securite:'Fiarovana',
     phTelNew:'Laharana vaovao (10 isa)', phMdpCur:'Tenimiafina ankehitriny', phMdpNew:'Tenimiafina vaovao (6+ litera)', phMdpNew2:'Avereno ny tenimiafina vaovao',
-    codeTitre:"Kaody fidirana", codeNote:"Angatahina isaky ny mamoha ny application. Voatahiry eto amin'ity findaina ity ihany.", codeOn:"Mavitrika ny kaody", codeOff:"Tsy mavitrika ny kaody", codeActiver:"Hampiasa kaody", codeChanger:"Hanova ny kaody", codeDesactiver:"Hanala ny kaody", codeSaisir:"Ampidiro ny kaodinao", codeNouveau:"Mifidiana kaody 4 isa", codeConfirm:"Ampidiro indray ny kaody", codeActuel:"Ampidiro ny kaody ankehitriny", codeMauvais:"Diso ny kaody", codeDiff:"Tsy mitovy ny kaody", codeOk:"Voatahiry ny kaody.", codeOffOk:"Nesorina ny kaody.", codeOublie:"Adino ny kaody?", codeOublieMsg:"Tsy mifandray amin'ny kaontinao ny kaody. Esory ny application dia apetraho indray, avy eo mamoròna kaody vaovao.", codeAttente:"Be loatra ny fanandramana. Andramo afaka {s} s.", codeAnnuler:"Foana", bioNom:"Rantsan-tanana", bioOn:"Hampiasa ny rantsan-tanana", bioOff:"Tsy hampiasa ny rantsan-tanana", bioTitre:"Soya message", bioAnnuler:"Hampiasa kaody", bioAsk:"Hampiasa ny rantsan-tanana hanokafana ny application koa ve?", bioOui:"Eny", okProfil:'Voatahiry ny mombamomba.', okSec:'Voatahiry ny fiarovana.', errConfirm:'Tsy mitovy ny tenimiafina vaovao (6+ litera).', errNeedCur:'Soraty ny tenimiafina ankehitriny.',
+    codeTitre:"Kaody fidirana", codeNote:"Angatahina isaky ny mamoha ny application. Voatahiry eto amin'ity findaina ity ihany.", codeOn:"Mavitrika ny kaody", codeOff:"Tsy mavitrika ny kaody", codeActiver:"Hampiasa kaody", codeChanger:"Hanova ny kaody", codeDesactiver:"Hanala ny kaody", codeSaisir:"Ampidiro ny kaodinao", codeNouveau:"Mifidiana kaody 4 isa", codeConfirm:"Ampidiro indray ny kaody", codeActuel:"Ampidiro ny kaody ankehitriny", codeMauvais:"Diso ny kaody", codeDiff:"Tsy mitovy ny kaody", codeOk:"Voatahiry ny kaody.", codeOffOk:"Nesorina ny kaody.", codeOublie:"Adino ny kaody?", codeOublieMsg:"Tsy mifandray amin'ny kaontinao ny kaody. Esory ny application dia apetraho indray, avy eo mamoròna kaody vaovao.", codeAttente:"Be loatra ny fanandramana. Andramo afaka {s} s.", codeAnnuler:"Foana", bioNom:"Rantsan-tanana", bioOn:"Hampiasa ny rantsan-tanana", bioOff:"Tsy hampiasa ny rantsan-tanana", bioTitre:"Soya message", bioAnnuler:"Hampiasa kaody", bioAsk:"Hampiasa ny rantsan-tanana hanokafana ny application koa ve?", bioOui:"Eny", appVoc:"Antso feo", appVid:"Antso video", appSonne:"Mirenge…", appEntrant:"Antso miditra", appEntrantVid:"Antso video miditra", appConnexion:"Mampifandray…", appRefus:"Nolavina ny antso", appOcc:"Mipetraka amin'ny antso hafa", appPasRep:"Tsy namaly", appFin:"Vita ny antso", appManque:"Antso tsy voaray", appPerdu:"Tapaka ny fifandraisana", appMicro:"Avelao ny mikrô (sy ny camera) mba hiantso.", appIndispo:"Tsy azo atao ny antso eto amin'ity finday ity.", okProfil:'Voatahiry ny mombamomba.', okSec:'Voatahiry ny fiarovana.', errConfirm:'Tsy mitovy ny tenimiafina vaovao (6+ litera).', errNeedCur:'Soraty ny tenimiafina ankehitriny.',
     errSecure:"Tsy nety nivadika ny laharana: vonoy ny « Secure email change » ao amin'ny Supabase (Authentication > Providers > Email).", errPhoto:'Sary tsy mety.',
     notConfigured:"Tsy mbola mifandray amin'ny Supabase ity pejy ity, ka <b>tsy afaka mamorona kaonty na miditra</b> mandra-pametrahana ny Project URL sy ny anon key ao amin'ny <code>index.html</code>.",
     badPhone:'Laharana tsy mety: 10 isa tsara (oh: 034 12 345 67).', needName:'Soraty ny anaranao.', exists:'Efa misy kaonty ity laharana ity.',
@@ -234,7 +264,7 @@ const D = {
     retour:'Retour', chercher:'Rechercher', groupe:'Discussion de groupe', groupeDesc:'Visible par tous les membres', telecharger:"Enregistrer l'image", fermer:'Fermer',
     profil:'Profil', changerPhoto:'Changer la photo', retirerPhoto:'Retirer la photo', enregistrer:'Enregistrer', securite:'Sécurité',
     phTelNew:'Nouveau numéro (10 chiffres)', phMdpCur:'Mot de passe actuel', phMdpNew:'Nouveau mot de passe (6+ caractères)', phMdpNew2:'Confirmer le nouveau mot de passe',
-    codeTitre:"Code d'accès", codeNote:"Demandé à chaque ouverture de l'application. Enregistré uniquement sur ce téléphone, jamais sur Supabase.", codeOn:"Code activé", codeOff:"Code désactivé", codeActiver:"Activer le code", codeChanger:"Changer le code", codeDesactiver:"Désactiver le code", codeSaisir:"Entre ton code", codeNouveau:"Choisis un code à 4 chiffres", codeConfirm:"Confirme le code", codeActuel:"Entre ton code actuel", codeMauvais:"Code incorrect", codeDiff:"Les codes ne correspondent pas", codeOk:"Code enregistré.", codeOffOk:"Code désactivé.", codeOublie:"Code oublié ?", codeOublieMsg:"Le code n'est pas lié à ton compte. Désinstalle puis réinstalle l'application, et crée un nouveau code.", codeAttente:"Trop d'essais. Réessaie dans {s} s.", codeAnnuler:"Annuler", bioNom:"Empreinte", bioOn:"Utiliser l'empreinte digitale", bioOff:"Ne plus utiliser l'empreinte", bioTitre:"Soya message", bioAnnuler:"Utiliser le code", bioAsk:"Utiliser aussi l'empreinte digitale pour ouvrir l'application ?", bioOui:"Oui", okProfil:'Profil enregistré.', okSec:'Sécurité mise à jour.', errConfirm:'Les nouveaux mots de passe ne correspondent pas (6+ caractères).', errNeedCur:'Entre ton mot de passe actuel.',
+    codeTitre:"Code d'accès", codeNote:"Demandé à chaque ouverture de l'application. Enregistré uniquement sur ce téléphone, jamais sur Supabase.", codeOn:"Code activé", codeOff:"Code désactivé", codeActiver:"Activer le code", codeChanger:"Changer le code", codeDesactiver:"Désactiver le code", codeSaisir:"Entre ton code", codeNouveau:"Choisis un code à 4 chiffres", codeConfirm:"Confirme le code", codeActuel:"Entre ton code actuel", codeMauvais:"Code incorrect", codeDiff:"Les codes ne correspondent pas", codeOk:"Code enregistré.", codeOffOk:"Code désactivé.", codeOublie:"Code oublié ?", codeOublieMsg:"Le code n'est pas lié à ton compte. Désinstalle puis réinstalle l'application, et crée un nouveau code.", codeAttente:"Trop d'essais. Réessaie dans {s} s.", codeAnnuler:"Annuler", bioNom:"Empreinte", bioOn:"Utiliser l'empreinte digitale", bioOff:"Ne plus utiliser l'empreinte", bioTitre:"Soya message", bioAnnuler:"Utiliser le code", bioAsk:"Utiliser aussi l'empreinte digitale pour ouvrir l'application ?", bioOui:"Oui", appVoc:"Appel vocal", appVid:"Appel vidéo", appSonne:"Ça sonne…", appEntrant:"Appel entrant", appEntrantVid:"Appel vidéo entrant", appConnexion:"Connexion…", appRefus:"Appel refusé", appOcc:"Occupé", appPasRep:"Pas de réponse", appFin:"Appel terminé", appManque:"Appel manqué", appPerdu:"Connexion perdue", appMicro:"Autorise le micro (et la caméra) pour appeler.", appIndispo:"Appels indisponibles sur ce téléphone.", okProfil:'Profil enregistré.', okSec:'Sécurité mise à jour.', errConfirm:'Les nouveaux mots de passe ne correspondent pas (6+ caractères).', errNeedCur:'Entre ton mot de passe actuel.',
     errSecure:"Changement de numéro impossible : désactive « Secure email change » dans Supabase (Authentication > Providers > Email).", errPhoto:'Image invalide.',
     notConfigured:"Cette page n'est pas reliée à Supabase : <b>impossible de créer un compte ou de se connecter</b> tant que l'URL du projet et la clé anon ne sont pas renseignées dans <code>index.html</code>.",
     badPhone:'Numéro invalide : 10 chiffres exactement (ex. 034 12 345 67).', needName:'Entre ton nom.', exists:'Un compte existe déjà avec ce numéro.',
@@ -251,7 +281,7 @@ const D = {
     retour:'Back', chercher:'Search', groupe:'Group chat', groupeDesc:'Visible to all members', telecharger:'Save image', fermer:'Close',
     profil:'Profile', changerPhoto:'Change photo', retirerPhoto:'Remove photo', enregistrer:'Save', securite:'Security',
     phTelNew:'New number (10 digits)', phMdpCur:'Current password', phMdpNew:'New password (6+ characters)', phMdpNew2:'Confirm new password',
-    codeTitre:"Access code", codeNote:"Asked every time the app is opened. Stored only on this phone, never on Supabase.", codeOn:"Code on", codeOff:"Code off", codeActiver:"Turn on code", codeChanger:"Change code", codeDesactiver:"Turn off code", codeSaisir:"Enter your code", codeNouveau:"Choose a 4-digit code", codeConfirm:"Confirm the code", codeActuel:"Enter your current code", codeMauvais:"Wrong code", codeDiff:"Codes do not match", codeOk:"Code saved.", codeOffOk:"Code turned off.", codeOublie:"Forgot code?", codeOublieMsg:"The code is not linked to your account. Uninstall and reinstall the app, then create a new code.", codeAttente:"Too many tries. Try again in {s}s.", codeAnnuler:"Cancel", bioNom:"Fingerprint", bioOn:"Use fingerprint", bioOff:"Stop using fingerprint", bioTitre:"Soya message", bioAnnuler:"Use code", bioAsk:"Also use your fingerprint to open the app?", bioOui:"Yes", okProfil:'Profile saved.', okSec:'Security updated.', errConfirm:'New passwords do not match (6+ characters).', errNeedCur:'Enter your current password.',
+    codeTitre:"Access code", codeNote:"Asked every time the app is opened. Stored only on this phone, never on Supabase.", codeOn:"Code on", codeOff:"Code off", codeActiver:"Turn on code", codeChanger:"Change code", codeDesactiver:"Turn off code", codeSaisir:"Enter your code", codeNouveau:"Choose a 4-digit code", codeConfirm:"Confirm the code", codeActuel:"Enter your current code", codeMauvais:"Wrong code", codeDiff:"Codes do not match", codeOk:"Code saved.", codeOffOk:"Code turned off.", codeOublie:"Forgot code?", codeOublieMsg:"The code is not linked to your account. Uninstall and reinstall the app, then create a new code.", codeAttente:"Too many tries. Try again in {s}s.", codeAnnuler:"Cancel", bioNom:"Fingerprint", bioOn:"Use fingerprint", bioOff:"Stop using fingerprint", bioTitre:"Soya message", bioAnnuler:"Use code", bioAsk:"Also use your fingerprint to open the app?", bioOui:"Yes", appVoc:"Voice call", appVid:"Video call", appSonne:"Ringing…", appEntrant:"Incoming call", appEntrantVid:"Incoming video call", appConnexion:"Connecting…", appRefus:"Call declined", appOcc:"Busy", appPasRep:"No answer", appFin:"Call ended", appManque:"Missed call", appPerdu:"Connection lost", appMicro:"Allow the microphone (and camera) to call.", appIndispo:"Calls are not available on this phone.", okProfil:'Profile saved.', okSec:'Security updated.', errConfirm:'New passwords do not match (6+ characters).', errNeedCur:'Enter your current password.',
     errSecure:'Cannot change the number: turn off "Secure email change" in Supabase (Authentication > Providers > Email).', errPhoto:'Invalid image.',
     notConfigured:'This page is not connected to Supabase, so <b>you cannot sign up or log in</b> until the project URL and anon key are set in <code>index.html</code>.',
     badPhone:'Invalid number: exactly 10 digits (e.g. 034 12 345 67).', needName:'Enter your name.', exists:'An account already exists for this number.',
@@ -337,6 +367,7 @@ async function afficher(){
   $('retour').hidden = !(moi && (autre || reg));
   const surListe = !!moi && !autre && !reg;
   $('rbtn').hidden = !surListe; $('gear').hidden = !surListe;
+  { const peut = !!moi && !!autre && !autre.groupe && !reg; $('appVoc').hidden = !peut; $('appVid').hidden = !peut; }
   $('avt').hidden = !autre || reg;
   $('avt').textContent = ''; if (autre && !reg) $('avt').append(avatar(autre.groupe ? '👥' : autre.nom, 34, autre.id));
   $('titre').textContent = !moi ? (mode === 'register' ? t('createTitle') : t('hiditra')) : reg ? t('reglages') : autre ? (autre.groupe ? t('groupe') : autre.nom) : t('mesazy');
@@ -494,7 +525,7 @@ function ecouter(){
 async function entrer(user){
   const { data, error } = await sb.from('profiles').select('id,tel,nom,photo').eq('id', user.id).maybeSingle();
   if (error || !data) { $('err').textContent = error ? error.message : t('noProfile'); await sb.auth.signOut(); return; }
-  moi = data; noms[data.id] = data.nom; photos[data.id] = data.photo; autre = null; reg = false; mode = 'login'; formulaire(); ecouter(); presence(); afficher();
+  moi = data; noms[data.id] = data.nom; photos[data.id] = data.photo; autre = null; reg = false; mode = 'login'; formulaire(); ecouter(); presence(); appelsEcouter(); afficher();
 }
 
 $('tel').oninput = () => { $('tel').value = $('tel').value.replace(/\D/g, '').slice(0, 10); };
@@ -647,12 +678,278 @@ $('profAv').onclick = () => voirPhoto(moi.id, moi.nom);
 $('visioX').onclick = () => { $('visio').hidden = true; };
 $('visio').onclick = e => { if (e.target === $('visio')) $('visio').hidden = true; };
 $('gear').onclick = () => { reg = true; $('codeMsg').textContent = ''; codeRendre(); afficher(); };
-window.retourAndroid = () => { if (verrouille) return false; if (pinMode && pinMode !== 'ouvrir') { bioPour = null; fermerPave(); return true; } if (moi && !$('retour').hidden) { $('retour').click(); return true; } return false; };
+window.retourAndroid = () => { if (verrouille) return false; if (ap) return true; if (pinMode && pinMode !== 'ouvrir') { bioPour = null; fermerPave(); return true; } if (moi && !$('retour').hidden) { $('retour').click(); return true; } return false; };
 $('retour').onclick = () => { if (reg) reg = false; else { autre = null; $('texte').value = ''; } afficher(); };
-$('sortir').onclick = async () => { if (sb) await sb.auth.signOut(); if (canal && sb) sb.removeChannel(canal); if (canalPresence && sb) sb.removeChannel(canalPresence); canalPresence = null; enLigne = new Set(); moi = autre = null; reg = false; mode = 'login'; formulaire(); afficher(); };
+$('sortir').onclick = async () => { appelsStop(); if (sb) await sb.auth.signOut(); if (canal && sb) sb.removeChannel(canal); if (canalPresence && sb) sb.removeChannel(canalPresence); canalPresence = null; enLigne = new Set(); moi = autre = null; reg = false; mode = 'login'; formulaire(); afficher(); };
 for (const b of document.querySelectorAll('button[data-lang]')) b.onclick = () => { lang = b.dataset.lang; store('lang', lang); appliquer(); };
 for (const b of document.querySelectorAll('button[data-taille]')) b.onclick = () => { taille = b.dataset.taille; store('taille', taille); appliquer(); };
 for (const b of document.querySelectorAll('button[data-theme]')) b.onclick = () => { theme = b.dataset.theme; store('theme', theme); appliquer(); };
+
+// === APPELS VOCAUX / VIDEO (WebRTC ; signalisation par Supabase Realtime) ===
+// Si les appels échouent entre deux réseaux mobiles, ajouter un serveur TURN dans ICE.
+const ICE = [
+  { urls: 'stun:stun.l.google.com:19302' },
+  { urls: 'stun:stun1.l.google.com:19302' },
+  { urls: ['turn:openrelay.metered.ca:80', 'turn:openrelay.metered.ca:443', 'turn:openrelay.metered.ca:443?transport=tcp'], username: 'openrelayproject', credential: 'openrelayproject' }
+];
+const SV = p => '<svg viewBox="0 0 24 24">' + p + '</svg>';
+const ICO = {
+  mic: SV('<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/>'),
+  micoff: SV('<path d="M1 1l22 22"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"/><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"/><path d="M12 19v4M8 23h8"/>'),
+  cam: SV('<path d="M23 7l-7 5 7 5z"/><rect x="1" y="5" width="15" height="14" rx="2"/>'),
+  camoff: SV('<path d="M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m5.66 0H14a2 2 0 0 1 2 2v3.34l1 1L23 7v10"/><path d="M1 1l22 22"/>'),
+  flip: SV('<path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>'),
+  hp: SV('<path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/>'),
+  tel: SV('<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>'),
+  raccro: '<svg viewBox="0 0 24 24" style="transform:rotate(135deg)"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>'
+};
+let ap = null, canalAppels = null, sortants = {}, finis = new Set(), ctxSon = null, sonTimer = null, masque = null;
+const apiAppel = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.RTCPeerConnection);
+const audioNatif = (actif, hp) => { try { window.AndroidApp && window.AndroidApp.audioAppel && window.AndroidApp.audioAppel(!!actif, !!hp); } catch (e) {} };
+
+function bip(f){
+  try {
+    ctxSon = ctxSon || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctxSon.createOscillator(), g = ctxSon.createGain();
+    o.frequency.value = f; g.gain.value = .12; o.connect(g); g.connect(ctxSon.destination); o.start(); o.stop(ctxSon.currentTime + .45);
+  } catch (e) {}
+}
+function sonner(on, f){ clearInterval(sonTimer); sonTimer = null; if (!on) return; bip(f); sonTimer = setInterval(() => bip(f), 1800); }
+
+// --- signalisation ---
+function appelsEcouter(){
+  appelsStop();
+  if (!sb || !moi) return;
+  canalAppels = sb.channel('appel-' + moi.id).on('broadcast', { event: 'sig' }, m => { try { recevoir((m && m.payload) || {}); } catch (e) {} }).subscribe();
+}
+function appelsStop(){
+  if (ap) terminer('', 'end');
+  if (sb) { if (canalAppels) sb.removeChannel(canalAppels); for (const k in sortants) { try { sb.removeChannel(sortants[k].c); } catch (e) {} } }
+  canalAppels = null; sortants = {};
+}
+function sortant(id){
+  if (sortants[id]) return sortants[id];
+  const c = sb.channel('appel-' + id);
+  const o = { c, pr: new Promise(res => c.subscribe(st => {
+    if (st === 'SUBSCRIBED') res(c);
+    else if (st === 'CLOSED' || st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') { if (sortants[id] === o) delete sortants[id]; }
+  })) };
+  return (sortants[id] = o);
+}
+async function sig(id, p){
+  try {
+    const c = await Promise.race([sortant(id).pr, new Promise((_, r) => setTimeout(r, 8000))]);
+    await c.send({ type: 'broadcast', event: 'sig', payload: { ...p, de: moi.id } });
+  } catch (e) {}
+}
+
+// --- interface ---
+function majUI(){
+  const a = $('appel'); if (!ap) return;
+  const e = ap.etat, enCours = e === 'connexion' || e === 'cours', fin = e === 'fin';
+  const vid = !!(ap.flux && ap.flux.getVideoTracks().length);
+  a.classList.toggle('lv', vid && ap.cam);
+  $('apRep').hidden = e !== 'entrant';
+  $('apMic').hidden = !enCours; $('apHP').hidden = !enCours; $('apCam').hidden = !(enCours && vid); $('apFlip').hidden = !(enCours && vid);
+  $('apFin').hidden = fin;
+  $('apMic').innerHTML = ap.muet ? ICO.micoff : ICO.mic; $('apMic').classList.toggle('on', !!ap.muet);
+  $('apCam').innerHTML = ap.cam ? ICO.cam : ICO.camoff; $('apCam').classList.toggle('on', !ap.cam);
+  $('apHP').classList.toggle('on', !!ap.hp);
+  if (fin) return;
+  $('apEtat').textContent = e === 'sonne' ? t('appSonne') : e === 'entrant' ? t(ap.video ? 'appEntrantVid' : 'appEntrant') : e === 'connexion' ? t('appConnexion') : chrono();
+}
+function chrono(){
+  const s = Math.max(0, Math.floor((Date.now() - (ap.debut || Date.now())) / 1000));
+  return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+}
+function montrer(){
+  clearTimeout(masque);
+  const a = $('appel'); a.className = ''; a.hidden = false;
+  $('apNom').textContent = ap.avec.nom || '';
+  $('apAvt').replaceChildren(avatar(ap.avec.nom || '?', 110, ap.avec.id));
+  $('apDist').srcObject = null; $('apLoc').srcObject = null; $('apLoc').style.transform = 'scaleX(-1)';
+  majUI();
+}
+function nettoyer(a){
+  clearInterval(a.inv); clearInterval(a.tick); clearTimeout(a.delai); clearTimeout(a.dc); sonner(false);
+  try { a.pc && a.pc.close(); } catch (e) {}
+  try { a.flux && a.flux.getTracks().forEach(k => k.stop()); } catch (e) {}
+  $('apDist').srcObject = null; $('apLoc').srcObject = null; audioNatif(false);
+}
+function terminer(texte, signal){
+  const a = ap; if (!a || a.fin) return;
+  if (signal) sig(a.avec.id, { t: signal, id: a.id });
+  a.fin = true; a.etat = 'fin'; finis.add(a.id);
+  nettoyer(a); majUI(); $('apEtat').textContent = texte || t('appFin');
+  ap = null;
+  clearTimeout(masque); masque = setTimeout(() => { $('appel').hidden = true; $('appel').className = ''; }, 1600);
+}
+
+// --- média ---
+async function prendreMedia(){
+  const a = ap;
+  const audio = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+  let flux = null;
+  if (ap.video) {
+    for (const fm of [{ exact: ap.face }, ap.face]) {
+      try { flux = await navigator.mediaDevices.getUserMedia({ audio, video: { facingMode: fm, width: { ideal: 640 }, height: { ideal: 480 } } }); break; } catch (e) { flux = null; }
+    }
+  }
+  if (!flux) flux = await navigator.mediaDevices.getUserMedia({ audio, video: false });
+  if (ap !== a) { flux.getTracks().forEach(k => k.stop()); throw new Error('annule'); }
+  ap.flux = flux; ap.video = flux.getVideoTracks().length > 0; ap.cam = ap.video;
+  $('apLoc').srcObject = flux; majUI();
+}
+
+// --- appelant ---
+async function appeler(video){
+  if (ap || !autre || autre.groupe || !moi) return;
+  const id = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  ap = { id, avec: { id: autre.id, nom: autre.nom }, video: !!video, role: 'appelant', etat: 'sonne', pend: [], muet: false, cam: false, face: 'user', hp: !!video };
+  montrer();
+  if (!apiAppel()) return terminer(t('appIndispo'));
+  try { await prendreMedia(); } catch (e) { if (ap && ap.id === id) terminer(t('appMicro')); return; }
+  if (!ap || ap.id !== id) return;
+  audioNatif(true, ap.hp);
+  const inv = () => { if (ap && ap.id === id) sig(ap.avec.id, { t: 'invite', id, nom: moi.nom, video: ap.video }); };
+  inv(); ap.inv = setInterval(inv, 2000);
+  ap.delai = setTimeout(() => terminer(t('appPasRep'), 'cancel'), 45000);
+  sonner(true, 425);
+}
+async function demarrer(){
+  const a = ap; clearInterval(a.inv); clearTimeout(a.delai); sonner(false); a.etat = 'connexion'; majUI();
+  try {
+    const pc = creerPc();
+    const o = await pc.createOffer(); await pc.setLocalDescription(o);
+    sig(a.avec.id, { t: 'offer', id: a.id, sdp: pc.localDescription.sdp });
+    a.delai = setTimeout(() => { if (ap === a) terminer(t('appPerdu'), 'end'); }, 30000);
+  } catch (e) { terminer(t('appPerdu'), 'end'); }
+}
+
+// --- appelé ---
+function entrant(p){
+  ap = { id: p.id, avec: { id: p.de, nom: p.nom || noms[p.de] || '' }, video: !!p.video, role: 'appele', etat: 'entrant', pend: [], muet: false, cam: false, face: 'user', hp: true };
+  montrer(); sonner(true, 440); audioNatif(true, true);
+  const a = ap; ap.delai = setTimeout(() => { if (ap === a) terminer(t('appManque')); }, 50000);
+  try { const x = t('appEntrant') + ' : ' + (ap.avec.nom || ''); window.AndroidApp && window.AndroidApp.notifier('appel', x, x); } catch (e) {}
+}
+async function accepter(){
+  if (!ap || ap.role !== 'appele' || ap.etat !== 'entrant') return;
+  const a = ap, id = a.id; sonner(false); clearTimeout(a.delai); a.etat = 'connexion'; majUI();
+  if (!apiAppel()) { sig(a.avec.id, { t: 'refuse', id }); return terminer(t('appIndispo')); }
+  try { await prendreMedia(); } catch (e) { if (ap === a) { sig(a.avec.id, { t: 'refuse', id }); terminer(t('appMicro')); } return; }
+  if (ap !== a) return;
+  a.hp = a.video; audioNatif(true, a.hp); majUI();
+  sig(a.avec.id, { t: 'accept', id });
+  a.delai = setTimeout(() => { if (ap === a) terminer(t('appPerdu'), 'end'); }, 30000);
+}
+async function repondre(p){
+  const a = ap;
+  try {
+    const pc = a.pc || creerPc();
+    await pc.setRemoteDescription({ type: 'offer', sdp: p.sdp });
+    await viderIce();
+    const r = await pc.createAnswer(); await pc.setLocalDescription(r);
+    sig(a.avec.id, { t: 'answer', id: a.id, sdp: pc.localDescription.sdp });
+  } catch (e) { if (ap === a) terminer(t('appPerdu'), 'end'); }
+}
+async function finaliser(p){
+  const a = ap;
+  try { await a.pc.setRemoteDescription({ type: 'answer', sdp: p.sdp }); await viderIce(); } catch (e) { if (ap === a) terminer(t('appPerdu'), 'end'); }
+}
+async function ajouterIce(c){
+  if (!c || !ap) return;
+  if (ap.pc && ap.pc.remoteDescription) { try { await ap.pc.addIceCandidate(c); } catch (e) {} } else ap.pend.push(c);
+}
+async function viderIce(){
+  const l = ap.pend; ap.pend = [];
+  for (const c of l) { try { await ap.pc.addIceCandidate(c); } catch (e) {} }
+}
+
+// --- connexion pair à pair ---
+function creerPc(){
+  const a = ap, pc = a.pc = new RTCPeerConnection({ iceServers: ICE });
+  a.flux.getTracks().forEach(k => pc.addTrack(k, a.flux));
+  pc.onicecandidate = e => { if (e.candidate && ap === a) sig(a.avec.id, { t: 'ice', id: a.id, c: e.candidate.toJSON ? e.candidate.toJSON() : e.candidate }); };
+  pc.ontrack = e => {
+    const d = $('apDist'); if (e.streams[0] && d.srcObject !== e.streams[0]) d.srcObject = e.streams[0];
+    if (e.track.kind === 'video') $('appel').classList.add('rv');
+    try { const r = d.play(); r && r.catch && r.catch(() => {}); } catch (x) {}
+  };
+  pc.onconnectionstatechange = () => {
+    if (ap !== a || a.pc !== pc) return;
+    const s = pc.connectionState;
+    if (s === 'connected') { clearTimeout(a.dc); if (a.etat !== 'cours') connecte(); }
+    else if (s === 'failed') terminer(t('appPerdu'), 'end');
+    else if (s === 'disconnected') { clearTimeout(a.dc); a.dc = setTimeout(() => { if (ap === a && pc.connectionState !== 'connected') terminer(t('appPerdu'), 'end'); }, 8000); }
+  };
+  return pc;
+}
+function connecte(){
+  clearTimeout(ap.delai); sonner(false); ap.etat = 'cours'; ap.debut = Date.now();
+  audioNatif(true, ap.hp); majUI();
+  ap.tick = setInterval(() => { if (ap) majUI(); }, 1000);
+}
+
+function recevoir(p){
+  if (!moi || !p || !p.id || p.de === moi.id) return;
+  if (p.t === 'invite') {
+    if (finis.has(p.id)) return;
+    if (ap) { if (ap.id !== p.id) sig(p.de, { t: 'busy', id: p.id }); return; }
+    entrant(p); return;
+  }
+  if (!ap || ap.id !== p.id || ap.avec.id !== p.de) return;
+  switch (p.t) {
+    case 'accept': if (ap.role === 'appelant' && ap.etat === 'sonne') demarrer(); break;
+    case 'offer': if (ap.role === 'appele') repondre(p); break;
+    case 'answer': if (ap.role === 'appelant') finaliser(p); break;
+    case 'ice': ajouterIce(p.c); break;
+    case 'refuse': terminer(t('appRefus')); break;
+    case 'busy': terminer(t('appOcc')); break;
+    case 'cancel': terminer(t('appManque')); break;
+    case 'end': terminer(t('appFin')); break;
+  }
+}
+
+// --- boutons ---
+$('apMic').innerHTML = ICO.mic; $('apCam').innerHTML = ICO.cam; $('apFlip').innerHTML = ICO.flip; $('apHP').innerHTML = ICO.hp;
+$('apRep').innerHTML = ICO.tel; $('apFin').innerHTML = ICO.raccro;
+$('appVoc').onclick = () => appeler(false);
+$('appVid').onclick = () => appeler(true);
+$('apRep').onclick = accepter;
+$('apFin').onclick = () => {
+  if (!ap) return;
+  if (ap.etat === 'sonne') terminer(t('appFin'), 'cancel');
+  else if (ap.etat === 'entrant') terminer(t('appFin'), 'refuse');
+  else terminer(t('appFin'), 'end');
+};
+$('apMic').onclick = () => { if (!ap || !ap.flux) return; ap.muet = !ap.muet; ap.flux.getAudioTracks().forEach(k => { k.enabled = !ap.muet; }); majUI(); };
+$('apCam').onclick = () => { if (!ap || !ap.flux) return; ap.cam = !ap.cam; ap.flux.getVideoTracks().forEach(k => { k.enabled = ap.cam; }); majUI(); };
+$('apHP').onclick = () => { if (!ap) return; ap.hp = !ap.hp; audioNatif(true, ap.hp); majUI(); };
+async function ouvrirCamera(face){
+  const v = { width: { ideal: 640 }, height: { ideal: 480 } };
+  try { return await navigator.mediaDevices.getUserMedia({ audio: false, video: { ...v, facingMode: { exact: face } } }); }
+  catch (e) { return await navigator.mediaDevices.getUserMedia({ audio: false, video: { ...v, facingMode: face } }); }
+}
+$('apFlip').onclick = async () => {
+  const a = ap; if (!a || !a.flux || a.flip) return;
+  a.flip = true;
+  const voulu = a.face === 'user' ? 'environment' : 'user';
+  const anc = a.flux.getVideoTracks()[0];
+  if (anc) { a.flux.removeTrack(anc); anc.stop(); }          // une seule caméra peut être ouverte à la fois
+  let nt = null, face = voulu;
+  try { nt = (await ouvrirCamera(voulu)).getVideoTracks()[0]; }
+  catch (e) { try { face = a.face; nt = (await ouvrirCamera(face)).getVideoTracks()[0]; } catch (x) { nt = null; } }
+  a.flip = false;
+  if (!nt) return;
+  if (ap !== a) { nt.stop(); return; }
+  nt.enabled = a.cam; a.face = face; a.flux.addTrack(nt);
+  try { const snd = a.pc && a.pc.getSenders().find(x => x.track ? x.track.kind === 'video' : false) || (a.pc && a.pc.getSenders().find(x => !x.track)); if (snd) await snd.replaceTrack(nt); } catch (e) {}
+  $('apLoc').srcObject = null; $('apLoc').srcObject = a.flux;
+  $('apLoc').style.transform = a.face === 'user' ? 'scaleX(-1)' : 'none';
+  try { const r = $('apLoc').play(); r && r.catch && r.catch(() => {}); } catch (e) {}
+};
+
 
 // === CODE D'ACCES : local uniquement (localStorage), jamais envoyé à Supabase ===
 // Réinstaller l'application efface ce code : il faut alors en créer un nouveau.
