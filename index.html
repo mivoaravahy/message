@@ -40,6 +40,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 #reglages{padding:8px 16px;gap:22px;overflow-y:auto}
 #reglages h2{margin:0 0 10px;font-size:15px;color:var(--gris);font-weight:600}
 .danger{background:var(--b);color:var(--er);border-radius:12px;padding:13px;font-weight:600}
+.avw{position:relative;display:inline-block;flex:none;line-height:0}
+.pt{position:absolute;right:0;bottom:0;width:30%;height:30%;min-width:10px;min-height:10px;background:#31c75a;border:2px solid var(--carte);border-radius:50%}
 .av{border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;flex:none}
 #rech{margin:0 14px 8px;flex:none}
 #liste{overflow-y:auto}
@@ -56,6 +58,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .badge{background:var(--badge);color:#fff;border-radius:50%;min-width:20px;height:20px;font-size:12px;display:inline-grid;place-items:center;flex:none;padding:0 5px}
 #fil{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
 .msg{max-width:78%;padding:8px 13px;border-radius:18px;background:var(--b);align-self:flex-start;overflow-wrap:anywhere}
+.gm{align-self:flex-start;max-width:78%;display:flex;flex-direction:column;gap:2px}
+.gm .msg{max-width:none}
+.exp{font-size:12px;color:var(--gris);padding-left:12px}
 .ligne{align-self:flex-end;display:flex;align-items:flex-end;gap:6px;max-width:92%}
 .ligne .msg{max-width:none;min-width:0}
 .tk{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:2px solid var(--a);color:var(--a);flex:none;margin-bottom:2px}
@@ -128,7 +133,7 @@ const D = {
     phNom:'Anaranao', phTel:'Laharana finday (10 isa)', phMdp:'Tenimiafina (6+ litera)', phRech:'Hikaroka mpikambana…', phMsg:'Soraty ny hafatra…',
     envoyer:'Alefa', noMembers:'Tsy mbola misy mpikambana hafa.', startHint:'Tsindrio ny mpikambana iray eo ambony hanombohana resaka.', noMsg:'Tsy mbola misy hafatra.',
     reglages:'Fandrindrana', theme:'Lohahevitra', sombre:'Maizina', clair:'Mazava', auto:'Ho azy', langue:'Fiteny', deco:'Hiala',
-    retour:'Miverina', chercher:'Hikaroka',
+    retour:'Miverina', chercher:'Hikaroka', groupe:'Discu groupe', groupeDesc:"Hitan'ny mpikambana rehetra",
     notConfigured:"Tsy mbola mifandray amin'ny Supabase ity pejy ity, ka <b>tsy afaka mamorona kaonty na miditra</b> mandra-pametrahana ny Project URL sy ny anon key ao amin'ny <code>index.html</code>.",
     badPhone:'Laharana tsy mety: 10 isa tsara (oh: 034 12 345 67).', needName:'Soraty ny anaranao.', exists:'Efa misy kaonty ity laharana ity.',
     badLogin:'Laharana na tenimiafina diso.', existsOther:'Efa misy kaonty ity laharana ity (tenimiafina hafa angamba). Miova amin\'ny "Hiditra".', existsLogin:'Efa misy kaonty ity laharana ity. Tsindrio "Hiditra".',
@@ -140,7 +145,7 @@ const D = {
     phNom:'Ton nom', phTel:'Numéro de téléphone (10 chiffres)', phMdp:'Mot de passe (6+ caractères)', phRech:'Rechercher un membre…', phMsg:'Écrire un message…',
     envoyer:'Envoyer', noMembers:"Pas encore d'autres membres.", startHint:'Touche un membre ci-dessus pour démarrer une discussion.', noMsg:'Aucun message pour le moment.',
     reglages:'Paramètres', theme:'Thème', sombre:'Sombre', clair:'Clair', auto:'Auto', langue:'Langue', deco:'Se déconnecter',
-    retour:'Retour', chercher:'Rechercher',
+    retour:'Retour', chercher:'Rechercher', groupe:'Discussion de groupe', groupeDesc:'Visible par tous les membres',
     notConfigured:"Cette page n'est pas reliée à Supabase : <b>impossible de créer un compte ou de se connecter</b> tant que l'URL du projet et la clé anon ne sont pas renseignées dans <code>index.html</code>.",
     badPhone:'Numéro invalide : 10 chiffres exactement (ex. 034 12 345 67).', needName:'Entre ton nom.', exists:'Un compte existe déjà avec ce numéro.',
     badLogin:'Numéro ou mot de passe incorrect.', existsOther:'Un compte existe déjà avec ce numéro (autre mot de passe ?). Passe par « Connexion ».', existsLogin:'Un compte existe déjà avec ce numéro. Touche « Connexion ».',
@@ -152,7 +157,7 @@ const D = {
     phNom:'Your name', phTel:'Phone number (10 digits)', phMdp:'Password (6+ characters)', phRech:'Search members…', phMsg:'Write a message…',
     envoyer:'Send', noMembers:'No other members yet.', startHint:'Tap a member above to start a chat.', noMsg:'No messages yet.',
     reglages:'Settings', theme:'Theme', sombre:'Dark', clair:'Light', auto:'Auto', langue:'Language', deco:'Log out',
-    retour:'Back', chercher:'Search',
+    retour:'Back', chercher:'Search', groupe:'Group chat', groupeDesc:'Visible to all members',
     notConfigured:'This page is not connected to Supabase, so <b>you cannot sign up or log in</b> until the project URL and anon key are set in <code>index.html</code>.',
     badPhone:'Invalid number: exactly 10 digits (e.g. 034 12 345 67).', needName:'Enter your name.', exists:'An account already exists for this number.',
     badLogin:'Wrong number or password.', existsOther:'An account already exists for this number (different password?). Use "Log in".', existsLogin:'An account already exists for this number. Tap "Log in".',
@@ -201,9 +206,25 @@ function formulaire(){
 
 const CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const tick = lu => { const k = document.createElement('span'); k.className = 'tk' + (lu ? ' lu' : ''); k.innerHTML = CHECK; return k; };
-function avatar(nom, px){
+let enLigne = new Set(), canalPresence = null;
+const noms = {};
+const GROUPE = { groupe: true, id: '__groupe__' };
+const vuG = () => parseInt(store('vusG') || '0', 10) || 0;
+function avatar(nom, px, id){
+  const w = document.createElement('span'); w.className = 'avw'; w.dataset.uid = id || '';
   const a = document.createElement('span'); a.className = 'av'; a.style.cssText = `width:${px}px;height:${px}px;font-size:${px*0.42}px;background:${couleur(nom)}`;
-  a.textContent = [...nom][0].toUpperCase(); return a;
+  a.textContent = [...nom][0].toUpperCase();
+  const p = document.createElement('span'); p.className = 'pt'; p.hidden = !(id && enLigne.has(id));
+  w.append(a, p); return w;
+}
+function majPoints(){
+  for (const w of document.querySelectorAll('.avw[data-uid]')) { const p = w.querySelector('.pt'); if (p) p.hidden = !enLigne.has(w.dataset.uid); }
+}
+function presence(){
+  if (canalPresence) sb.removeChannel(canalPresence);
+  const c = canalPresence = sb.channel('en-ligne', { config: { presence: { key: moi.id } } });
+  c.on('presence', { event: 'sync' }, () => { enLigne = new Set(Object.keys(c.presenceState())); majPoints(); })
+   .subscribe(async st => { if (st === 'SUBSCRIBED') await c.track({ at: Date.now() }); });
 }
 
 async function afficher(){
@@ -215,20 +236,22 @@ async function afficher(){
   const surListe = !!moi && !autre && !reg;
   $('rbtn').hidden = !surListe; $('gear').hidden = !surListe;
   $('avt').hidden = !autre || reg;
-  $('avt').textContent = ''; if (autre && !reg) $('avt').append(avatar(autre.nom, 34));
-  $('titre').textContent = !moi ? (mode === 'register' ? t('createTitle') : t('hiditra')) : reg ? t('reglages') : autre ? autre.nom : t('mesazy');
+  $('avt').textContent = ''; if (autre && !reg) $('avt').append(avatar(autre.groupe ? '👥' : autre.nom, 34, autre.id));
+  $('titre').textContent = !moi ? (mode === 'register' ? t('createTitle') : t('hiditra')) : reg ? t('reglages') : autre ? (autre.groupe ? t('groupe') : autre.nom) : t('mesazy');
   if (!moi || reg) return;
   if (!autre) { await listeConv(); return; }
   await chargerConv();
 }
 
 async function listeConv(){
-  const [pr, ms] = await Promise.all([
+  const [pr, ms, gm] = await Promise.all([
     sb.from('profiles').select('id,tel,nom').neq('id', moi.id).order('nom'),
-    sb.from('messages').select('id,de,a,texte,lu').order('id', { ascending: false }).limit(500)
+    sb.from('messages').select('id,de,a,texte,lu').order('id', { ascending: false }).limit(500),
+    sb.from('groupe_messages').select('id,de,texte').order('id', { ascending: false }).limit(200)
   ]);
   const H = $('histoires'), C = $('convs'); H.textContent = ''; C.textContent = '';
   if (pr.error) { C.textContent = pr.error.message; return; }
+  for (const p of pr.data) noms[p.id] = p.nom;
   const q = $('rech').value.trim().toLowerCase();
   const membres = pr.data.filter(m => !q || m.nom.toLowerCase().includes(q) || m.tel.includes(q));
   const dernier = {}, nouv = {};
@@ -240,9 +263,19 @@ async function listeConv(){
   for (const m of membres) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'hist';
     const s = document.createElement('span'); s.textContent = m.nom;
-    b.append(avatar(m.nom, 60), s); b.onclick = () => { autre = m; afficher(); }; H.append(b);
+    b.append(avatar(m.nom, 60, m.id), s); b.onclick = () => { autre = m; afficher(); }; H.append(b);
   }
   H.hidden = !membres.length;
+  if (!q || t('groupe').toLowerCase().includes(q)) {
+    const g = gm.data || [], dg = g[0], vg = vuG(), ng = g.filter(x => x.de !== moi.id && x.id > vg).length;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'conv' + (ng ? ' nouv' : '');
+    const tx = document.createElement('div'); tx.className = 'tx';
+    const nm = document.createElement('b'); nm.textContent = t('groupe');
+    const sm = document.createElement('small'); const i = document.createElement('i');
+    i.textContent = dg ? ((dg.de === moi.id ? '' : (noms[dg.de] || '') + ': ') + dg.texte) : t('groupeDesc'); sm.append(i);
+    if (ng) { const bd = document.createElement('span'); bd.className = 'badge'; bd.textContent = ng; sm.prepend(bd); }
+    tx.append(nm, sm); b.append(avatar('👥', 56, ''), tx); b.onclick = () => { autre = { ...GROUPE, nom: t('groupe') }; afficher(); }; C.append(b);
+  }
   const avecMsg = membres.filter(m => dernier[m.id]).sort((x, y) => dernier[y.id].id - dernier[x.id].id);
   for (const m of avecMsg) {
     const d = dernier[m.id], n = nouv[m.id] || 0;
@@ -253,15 +286,33 @@ async function listeConv(){
     i.textContent = d.texte; sm.append(i);
     if (d.de === moi.id) sm.prepend(tick(d.lu));
     if (n) { const g = document.createElement('span'); g.className = 'badge'; g.textContent = n; sm.prepend(g); }
-    tx.append(nm, sm); b.append(avatar(m.nom, 56), tx); b.onclick = () => { autre = m; afficher(); }; C.append(b);
+    tx.append(nm, sm); b.append(avatar(m.nom, 56, m.id), tx); b.onclick = () => { autre = m; afficher(); }; C.append(b);
   }
   const note = k => { const p = document.createElement('p'); p.className = 'note'; p.style.padding = '14px'; p.textContent = t(k); C.append(p); };
   if (!pr.data.length) note('noMembers');
   else if (!avecMsg.length && !q) note('startHint');
 }
 
+async function chargerGroupe(){
+  const { data, error } = await sb.from('groupe_messages').select('id,de,texte').order('id').limit(300);
+  const fil = $('fil'); fil.textContent = '';
+  if (error) { fil.textContent = error.message; return; }
+  if (data.some(x => !noms[x.de])) { const r = await sb.from('profiles').select('id,nom'); for (const p of (r.data || [])) noms[p.id] = p.nom; }
+  for (const x of data) {
+    const d = document.createElement('div'); d.className = 'msg'; d.textContent = x.texte;
+    if (x.de === moi.id) { d.classList.add('moi'); fil.append(d); continue; }
+    const w = document.createElement('div'); w.className = 'gm';
+    const n = document.createElement('span'); n.className = 'exp'; n.textContent = noms[x.de] || '?';
+    w.append(n, d); fil.append(w);
+  }
+  if (!data.length) { const p = document.createElement('p'); p.className = 'note'; p.textContent = t('noMsg'); fil.append(p); }
+  else store('vusG', String(data[data.length - 1].id));
+  fil.scrollTop = fil.scrollHeight;
+}
+
 async function chargerConv(){
   if (!moi || !autre) return;
+  if (autre.groupe) return chargerGroupe();
   const a = autre.id, m = moi.id;
   const { data, error } = await sb.from('messages').select('id,de,texte,lu')
     .or(`and(de.eq.${m},a.eq.${a}),and(de.eq.${a},a.eq.${m})`).order('created_at');
@@ -283,6 +334,8 @@ function ecouter(){
   canal = sb.channel('hafatra').on('postgres_changes',
     { event: 'INSERT', schema: 'public', table: 'messages', filter: `a=eq.${moi.id}` },
     p => { if (reg) return; if (autre) { if (p.new.de === autre.id) chargerConv(); } else if (moi) listeConv(); })
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'groupe_messages' },
+    () => { if (reg) return; if (autre) { if (autre.groupe) chargerConv(); } else if (moi) listeConv(); })
     .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'messages', filter: `de=eq.${moi.id}` },
     () => { if (reg) return; if (autre) chargerConv(); else if (moi) listeConv(); }).subscribe();
 }
@@ -290,7 +343,7 @@ function ecouter(){
 async function entrer(user){
   const { data, error } = await sb.from('profiles').select('id,tel,nom').eq('id', user.id).maybeSingle();
   if (error || !data) { $('err').textContent = error ? error.message : t('noProfile'); await sb.auth.signOut(); return; }
-  moi = data; autre = null; reg = false; mode = 'login'; formulaire(); ecouter(); afficher();
+  moi = data; noms[data.id] = data.nom; autre = null; reg = false; mode = 'login'; formulaire(); ecouter(); presence(); afficher();
 }
 
 $('tel').oninput = () => { $('tel').value = $('tel').value.replace(/\D/g, '').slice(0, 10); };
@@ -334,7 +387,7 @@ $('envoi').onsubmit = async e => {
   e.preventDefault();
   const m = $('texte').value.trim(); if (!m || !autre) return;
   $('texte').value = '';
-  const { error } = await sb.from('messages').insert({ a: autre.id, texte: m });
+  const { error } = autre.groupe ? await sb.from('groupe_messages').insert({ texte: m }) : await sb.from('messages').insert({ a: autre.id, texte: m });
   if (error) { $('texte').value = m; alert(error.message); return; }
   chargerConv();
 };
@@ -342,7 +395,7 @@ $('rbtn').onclick = () => { const r = $('rech'); r.hidden = !r.hidden; if (!r.hi
 $('rech').oninput = () => listeConv();
 $('gear').onclick = () => { reg = true; afficher(); };
 $('retour').onclick = () => { if (reg) reg = false; else { autre = null; $('texte').value = ''; } afficher(); };
-$('sortir').onclick = async () => { if (sb) await sb.auth.signOut(); if (canal && sb) sb.removeChannel(canal); moi = autre = null; reg = false; mode = 'login'; formulaire(); afficher(); };
+$('sortir').onclick = async () => { if (sb) await sb.auth.signOut(); if (canal && sb) sb.removeChannel(canal); if (canalPresence && sb) sb.removeChannel(canalPresence); canalPresence = null; enLigne = new Set(); moi = autre = null; reg = false; mode = 'login'; formulaire(); afficher(); };
 for (const b of document.querySelectorAll('button[data-lang]')) b.onclick = () => { lang = b.dataset.lang; store('lang', lang); appliquer(); };
 for (const b of document.querySelectorAll('button[data-theme]')) b.onclick = () => { theme = b.dataset.theme; store('theme', theme); appliquer(); };
 
