@@ -40,7 +40,70 @@ public class MainActivity extends Activity {
 
     private final java.util.HashMap<String, Integer> comptes = new java.util.HashMap<>();
 
+    private volatile boolean sansVerrou = false;
+    private boolean aVerrouiller = false;
+    private android.os.CancellationSignal bioAnnul;
+    private int bioId = 0;
+
+    private boolean bioDispo() {
+        try {
+            if (Build.VERSION.SDK_INT >= 29) {
+                android.hardware.biometrics.BiometricManager bm = getSystemService(android.hardware.biometrics.BiometricManager.class);
+                return bm != null && bm.canAuthenticate() == android.hardware.biometrics.BiometricManager.BIOMETRIC_SUCCESS;
+            } else if (Build.VERSION.SDK_INT >= 23) {
+                android.hardware.fingerprint.FingerprintManager fm = getSystemService(android.hardware.fingerprint.FingerprintManager.class);
+                return fm != null && fm.isHardwareDetected() && fm.hasEnrolledFingerprints();
+            }
+        } catch (Exception e) { }
+        return false;
+    }
+
+    private void bioStop() {
+        bioId++;
+        try { if (bioAnnul != null) bioAnnul.cancel(); } catch (Exception e) { }
+        bioAnnul = null;
+    }
+
+    private void bioRes(final boolean ok) {
+        runOnUiThread(() -> { if (web != null) web.evaluateJavascript("window.bioRes&&window.bioRes(" + ok + ")", null); });
+    }
+
+    @SuppressWarnings("deprecation")
+    private void bioLancer(String titre, String annuler) {
+        bioStop();
+        if (!bioDispo()) { bioRes(false); return; }
+        final int mon = bioId;
+        bioAnnul = new android.os.CancellationSignal();
+        try {
+            if (Build.VERSION.SDK_INT >= 29) {
+                android.hardware.biometrics.BiometricPrompt p = new android.hardware.biometrics.BiometricPrompt.Builder(this)
+                        .setTitle(titre)
+                        .setNegativeButton(annuler, getMainExecutor(), (d, w) -> { if (mon == bioId) bioRes(false); })
+                        .build();
+                p.authenticate(bioAnnul, getMainExecutor(), new android.hardware.biometrics.BiometricPrompt.AuthenticationCallback() {
+                    @Override public void onAuthenticationSucceeded(android.hardware.biometrics.BiometricPrompt.AuthenticationResult r) { if (mon == bioId) bioRes(true); }
+                    @Override public void onAuthenticationError(int code, CharSequence msg) { if (mon == bioId) bioRes(false); }
+                });
+            } else {
+                android.hardware.fingerprint.FingerprintManager fm = getSystemService(android.hardware.fingerprint.FingerprintManager.class);
+                fm.authenticate(null, bioAnnul, 0, new android.hardware.fingerprint.FingerprintManager.AuthenticationCallback() {
+                    @Override public void onAuthenticationSucceeded(android.hardware.fingerprint.FingerprintManager.AuthenticationResult r) { if (mon == bioId) bioRes(true); }
+                    @Override public void onAuthenticationError(int code, CharSequence msg) { if (mon == bioId) bioRes(false); }
+                }, null);
+            }
+        } catch (Exception e) { bioRes(false); }
+    }
+
     private class Pont {
+        @JavascriptInterface
+        public boolean biometrieDispo() { return bioDispo(); }
+
+        @JavascriptInterface
+        public void biometrie(final String titre, final String annuler) { runOnUiThread(() -> bioLancer(titre, annuler)); }
+
+        @JavascriptInterface
+        public void biometrieStop() { runOnUiThread(() -> bioStop()); }
+
         @JavascriptInterface
         public void notifier(String cle, String texte, String textePluriel) {
             if (premierPlan) return;
@@ -121,10 +184,12 @@ public class MainActivity extends Activity {
             public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
                 if (rappelFichier != null) rappelFichier.onReceiveValue(null);
                 rappelFichier = cb;
+                sansVerrou = true;
                 try {
                     startActivityForResult(p.createIntent(), CHOIX_FICHIER);
                 } catch (Exception e) {
                     rappelFichier = null;
+                    sansVerrou = false;
                     return false;
                 }
                 return true;
@@ -192,6 +257,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
+        sansVerrou = false;
         if (req == CHOIX_FICHIER && rappelFichier != null) {
             rappelFichier.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data));
             rappelFichier = null;
@@ -215,5 +281,18 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onPause() { super.onPause(); premierPlan = false; if (web != null) web.resumeTimers(); }
-    @Override protected void onResume() { super.onResume(); premierPlan = true; effacerNotifs(); if (web != null) { web.onResume(); web.resumeTimers(); } }
+    @Override protected void onStop() {
+        super.onStop();
+        bioStop();
+        aVerrouiller = !sansVerrou;
+        if (aVerrouiller && web != null) web.evaluateJavascript("window.verrouiller&&window.verrouiller()", null);
+    }
+    @Override protected void onResume() {
+        super.onResume(); premierPlan = true; effacerNotifs();
+        if (web != null) {
+            web.onResume(); web.resumeTimers();
+            web.evaluateJavascript("window.auReveil&&window.auReveil(" + aVerrouiller + ")", null);
+        }
+        aVerrouiller = false;
+    }
 }
