@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="mg" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Resaka eo amin'ny mpikambana</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--fond:#242526;--carte:#242526;--texte:#e4e6eb;--gris:#b0b3b8;--a:#0084ff;--b:#3a3b3c;--er:#ff6b6b;--badge:#e41e3f;--page:#18191a}
+html[data-theme=light]{--fond:#fff;--carte:#fff;--texte:#050505;--gris:#65676b;--b:#f0f2f5;--er:#c62828;--page:#e4e6eb}
+@media (prefers-color-scheme:light){html[data-theme=auto]{--fond:#fff;--carte:#fff;--texte:#050505;--gris:#65676b;--b:#f0f2f5;--er:#c62828;--page:#e4e6eb}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--page);color:var(--texte);font:16px/1.4 system-ui,sans-serif}
+.app{max-width:520px;height:100vh;height:100dvh;margin:auto;display:flex;flex-direction:column;background:var(--carte)}
+[hidden]{display:none!important}
+header{display:flex;align-items:center;gap:6px;padding:10px 14px}
+header h1{flex:1;margin:0;font-size:26px;font-weight:700;display:flex;align-items:center;gap:10px;min-width:0}
+header h1 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button{font:inherit;border:0;background:transparent;color:var(--texte);cursor:pointer}
+.ico{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none}
+.ico svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ico:active{background:var(--b)}
+.principal{background:var(--a);color:#fff;border-radius:22px;padding:0 18px;font-weight:600}
+form{display:flex;gap:8px}
+input{flex:1;min-width:0;font:inherit;padding:11px 16px;border-radius:22px;border:0;background:var(--b);color:var(--texte)}
+input::placeholder{color:var(--gris)}
+input:focus{outline:2px solid var(--a)}
+.page{flex:1;min-height:0;display:flex;flex-direction:column}
+#entree{justify-content:center;padding:24px;gap:12px}
+#login{flex-direction:column}
+#login .principal{padding:12px}
+#entree p,.note{margin:0;color:var(--gris);font-size:13px}
+#err{color:var(--er);min-height:18px}
+#sbnote{padding:10px 14px;border:1px solid var(--er);border-radius:12px;color:var(--er);font-size:14px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.lien{padding:0;color:var(--a);font-size:13px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{background:var(--b);border-radius:18px;padding:8px 14px;font-size:14px;border:2px solid transparent}
+.seg button.on{border-color:var(--a);color:var(--a);font-weight:600}
+.seg.petit{justify-content:center}.seg.petit button{padding:4px 10px;font-size:12px}
+#reglages{padding:8px 16px;gap:22px;overflow-y:auto}
+#avt,#profAv{cursor:pointer}
+#visio{position:fixed;inset:0;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:9;color:#fff;padding:16px}
+#visio img{max-width:92vw;max-height:68vh;border-radius:12px;background:#222}
+#visio .sec{background:#3a3b3c;color:#fff;text-decoration:none;display:inline-block}
+.bloc{display:flex;flex-direction:column;gap:8px}
+.ligneprof{display:flex;align-items:center;gap:14px}
+.sec{background:var(--b);border-radius:18px;padding:8px 14px;font-size:14px}
+.ok{color:#22c55e;font-size:13px;min-height:16px}.ko{color:var(--er);font-size:13px;min-height:16px}
+.av{background-size:cover;background-position:center}
+.av.ph{position:relative;overflow:hidden}
+.av.ph::before{content:'';position:absolute;inset:-12%;background:var(--bg) center/cover;filter:blur(10px)}
+.av.ph::after{content:'';position:absolute;inset:0;background:var(--bg) center/70.7% no-repeat}
+#reglages h2{margin:0;font-size:15px;color:var(--gris);font-weight:600}
+.tir>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:6px 0}
+.tir>summary::-webkit-details-marker{display:none}
+.tir>summary::after{content:'';width:8px;height:8px;border-right:2px solid var(--gris);border-bottom:2px solid var(--gris);transform:rotate(45deg);transition:transform .2s;margin-right:4px}
+.tir[open]>summary::after{transform:rotate(-135deg)}
+.tir .corps{padding:6px 0 4px}
+.danger{background:var(--b);color:var(--er);border-radius:12px;padding:13px;font-weight:600}
+.avw{position:relative;display:inline-block;flex:none;line-height:0}
+.pt{position:absolute;right:0;bottom:0;width:30%;height:30%;min-width:10px;min-height:10px;background:#31c75a;border:2px solid var(--carte);border-radius:50%}
+.av{border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;flex:none}
+#rech{margin:0 14px 8px;flex:none}
+#liste{overflow-y:auto}
+#histoires{display:flex;gap:16px;overflow-x:auto;padding:6px 14px 12px;flex:none;scrollbar-width:none}
+.hist{display:flex;flex-direction:column;align-items:center;gap:4px;width:68px;flex:none;font-size:13px;color:var(--gris)}
+.hist span{max-width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.conv{display:flex;align-items:center;gap:12px;padding:8px 14px;width:100%;text-align:left}
+.conv:active{background:var(--b)}
+.conv .tx{flex:1;min-width:0}
+.conv b{display:block;font-size:17px;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.conv small{display:flex;align-items:center;gap:6px;color:var(--gris);font-size:15px;white-space:nowrap}
+.conv small i{font-style:normal;overflow:hidden;text-overflow:ellipsis}
+.conv.nouv b,.conv.nouv small{color:var(--texte);font-weight:700}
+.badge{background:var(--badge);color:#fff;border-radius:50%;min-width:20px;height:20px;font-size:12px;display:inline-grid;place-items:center;flex:none;padding:0 5px}
+#fil{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.msg{max-width:78%;padding:8px 13px;border-radius:18px;background:var(--b);align-self:flex-start;overflow-wrap:anywhere}
+.gm{align-self:flex-start;max-width:78%;display:flex;flex-direction:column;gap:2px}
+.gm .msg{max-width:none}
+.exp{font-size:12px;color:var(--gris);padding-left:12px}
+.ligne{align-self:flex-end;display:flex;align-items:flex-end;gap:6px;max-width:92%}
+.ligne .msg{max-width:none;min-width:0}
+.tk{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:2px solid var(--a);color:var(--a);flex:none;margin-bottom:2px}
+.tk svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.tk.lu{background:#22c55e;border-color:#22c55e;color:#fff}
+.conv .tk{width:16px;height:16px;border-width:1.5px;margin:0;border-color:var(--gris);color:var(--gris)}
+.conv .tk svg{width:9px;height:9px}
+.conv .tk.lu{background:#22c55e;border-color:#22c55e;color:#fff}
+.msg.moi{align-self:flex-end;background:var(--a);color:#fff}
+#envoi{padding:10px 12px;align-items:center}
+#envoi .principal{height:40px}
+</style>
+</head>
+<body>
+<main class="app">
+  <header>
+    <button type="button" id="retour" class="ico" data-al="retour" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h1><span id="avt" hidden></span><span id="titre"></span></h1>
+    <button type="button" id="rbtn" class="ico" data-al="chercher" hidden><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+    <button type="button" id="gear" class="ico" data-al="reglages" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </header>
+  <section class="page" id="entree">
+    <div id="sbnote" role="alert" data-ih="notConfigured" hidden></div>
+    <form id="login">
+      <input id="nom" maxlength="20" autocomplete="off" data-ph="phNom" hidden>
+      <input id="tel" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" data-ph="phTel" required>
+      <input id="mdp" type="password" minlength="6" autocomplete="current-password" data-ph="phMdp" required>
+      <button class="principal" id="go"></button>
+    </form>
+    <p id="err" role="alert"></p>
+    <p><span id="q"></span> <button type="button" class="lien" id="sw"></button></p>
+    <div class="seg petit"><button type="button" data-lang="fr">Français</button><button type="button" data-lang="mg">Malagasy</button><button type="button" data-lang="en">English</button></div>
+  </section>
+  <section class="page" id="liste" hidden>
+    <input id="rech" data-ph="phRech" hidden>
+    <div id="histoires"></div>
+    <div id="convs"></div>
+  </section>
+  <section class="page" id="reglages" hidden>
+    <details class="tir" name="reglage"><summary><h2 data-i="profil"></h2></summary><div class="bloc corps">
+      <div class="ligneprof"><span id="profAv"></span>
+        <div class="bloc"><button type="button" class="sec" id="btnPhoto" data-i="changerPhoto"></button>
+        <button type="button" class="sec" id="btnNoPhoto" data-i="retirerPhoto"></button></div></div>
+      <input id="photoIn" type="file" accept="image/*" hidden>
+      <input id="nomEdit" maxlength="20" autocomplete="off" data-ph="phNom">
+      <button type="button" class="principal" id="btnNom" style="padding:10px" data-i="enregistrer"></button>
+      <div id="profMsg" class="ok" role="status"></div></div></details>
+    <details class="tir" name="reglage"><summary><h2 data-i="securite"></h2></summary><div class="bloc corps">
+      <input id="telNew" type="tel" inputmode="numeric" maxlength="10" autocomplete="off" data-ph="phTelNew">
+      <input id="mdpNew" type="password" autocomplete="new-password" data-ph="phMdpNew">
+      <input id="mdpNew2" type="password" autocomplete="new-password" data-ph="phMdpNew2">
+      <input id="mdpCur" type="password" autocomplete="current-password" data-ph="phMdpCur">
+      <button type="button" class="principal" id="btnSec" style="padding:10px" data-i="enregistrer"></button>
+      <div id="secMsg" class="ok" role="status"></div></div></details>
+    <details class="tir" name="reglage"><summary><h2 data-i="theme"></h2></summary><div class="corps"><div class="seg">
+      <button type="button" data-theme="dark" data-i="sombre"></button>
+      <button type="button" data-theme="light" data-i="clair"></button>
+      <button type="button" data-theme="auto" data-i="auto"></button></div></div></details>
+    <details class="tir" name="reglage"><summary><h2 data-i="langue"></h2></summary><div class="corps"><div class="seg">
+      <button type="button" data-lang="fr">Français</button>
+      <button type="button" data-lang="mg">Malagasy</button>
+      <button type="button" data-lang="en">English</button></div></div></details>
+    <button type="button" class="danger" id="sortir" data-i="deco"></button>
+  </section>
+  <section class="page" id="chat" hidden>
+    <div id="fil" aria-live="polite"></div>
+    <form id="envoi">
+      <input id="texte" autocomplete="off" maxlength="2000" data-ph="phMsg">
+      <button class="principal" data-i="envoyer"></button>
+    </form>
+  </section>
+</main>
+<div id="visio" hidden><img id="visioImg" alt=""><div id="visioNom"></div><div class="seg"><a id="visioDl" class="sec" data-i="telecharger"></a><button type="button" class="sec" id="visioX" data-i="fermer"></button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// === SOTRO ETO (Supabase > Project Settings > API) ===
+const SUPABASE_URL = 'https://xenndotfhjlfhtcjznvu.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_dg0KdIQ_wFoUNwRvsRGqLQ_P62xaYs4';
+// ======================================================
+const DOMAINE = '@mepass.mg'; // e-mail miafina ampiasaina ho an'ny laharana (tsy ho hita)
+
+const D = {
+  mg: {
+    mesazy:'Mesazy', hiditra:'Hiditra', mamorona:'Mamorona', morona:'Hamorona kaonty', createTitle:'Mamorona kaonty',
+    noAcc:'Mbola tsy manana kaonty?', hasAcc:'Efa manana kaonty?',
+    phNom:'Anaranao', phTel:'Laharana finday (10 isa)', phMdp:'Tenimiafina (6+ litera)', phRech:'Hikaroka mpikambana…', phMsg:'Soraty ny hafatra…',
+    envoyer:'Alefa', noMembers:'Tsy mbola misy mpikambana hafa.', startHint:'Tsindrio ny mpikambana iray eo ambony hanombohana resaka.', noMsg:'Tsy mbola misy hafatra.',
+    reglages:'Fandrindrana', theme:'Lohahevitra', sombre:'Maizina', clair:'Mazava', auto:'Ho azy', langue:'Fiteny', deco:'Hiala',
+    retour:'Miverina', chercher:'Hikaroka', groupe:'Discu groupe', groupeDesc:"Hitan'ny mpikambana rehetra", telecharger:"Tehirizo ny sary", fermer:'Akatony',
+    profil:'Mombamomba', changerPhoto:'Hanova sary', retirerPhoto:'Hanala ny sary', enregistrer:'Tehirizo', securite:'Fiarovana',
+    phTelNew:'Laharana vaovao (10 isa)', phMdpCur:'Tenimiafina ankehitriny', phMdpNew:'Tenimiafina vaovao (6+ litera)', phMdpNew2:'Avereno ny tenimiafina vaovao',
+    okProfil:'Voatahiry ny mombamomba.', okSec:'Voatahiry ny fiarovana.', errConfirm:'Tsy mitovy ny tenimiafina vaovao (6+ litera).', errNeedCur:'Soraty ny tenimiafina ankehitriny.',
+    errSecure:"Tsy nety nivadika ny laharana: vonoy ny « Secure email change » ao amin'ny Supabase (Authentication > Providers > Email).", errPhoto:'Sary tsy mety.',
+    notConfigured:"Tsy mbola mifandray amin'ny Supabase ity pejy ity, ka <b>tsy afaka mamorona kaonty na miditra</b> mandra-pametrahana ny Project URL sy ny anon key ao amin'ny <code>index.html</code>.",
+    badPhone:'Laharana tsy mety: 10 isa tsara (oh: 034 12 345 67).', needName:'Soraty ny anaranao.', exists:'Efa misy kaonty ity laharana ity.',
+    badLogin:'Laharana na tenimiafina diso.', existsOther:'Efa misy kaonty ity laharana ity (tenimiafina hafa angamba). Miova amin\'ny "Hiditra".', existsLogin:'Efa misy kaonty ity laharana ity. Tsindrio "Hiditra".',
+    confirmEmail:'Ao amin\'ny Supabase: vonoy ny "Confirm email" (Authentication > Providers > Email).', noProfile:'Tsy hita ny mombamomba anao.'
+  },
+  fr: {
+    mesazy:'Messages', hiditra:'Connexion', mamorona:'Créer', morona:'Créer un compte', createTitle:'Créer un compte',
+    noAcc:'Pas encore de compte ?', hasAcc:'Déjà un compte ?',
+    phNom:'Ton nom', phTel:'Numéro de téléphone (10 chiffres)', phMdp:'Mot de passe (6+ caractères)', phRech:'Rechercher un membre…', phMsg:'Écrire un message…',
+    envoyer:'Envoyer', noMembers:"Pas encore d'autres membres.", startHint:'Touche un membre ci-dessus pour démarrer une discussion.', noMsg:'Aucun message pour le moment.',
+    reglages:'Paramètres', theme:'Thème', sombre:'Sombre', clair:'Clair', auto:'Auto', langue:'Langue', deco:'Se déconnecter',
+    retour:'Retour', chercher:'Rechercher', groupe:'Discussion de groupe', groupeDesc:'Visible par tous les membres', telecharger:"Enregistrer l'image", fermer:'Fermer',
+    profil:'Profil', changerPhoto:'Changer la photo', retirerPhoto:'Retirer la photo', enregistrer:'Enregistrer', securite:'Sécurité',
+    phTelNew:'Nouveau numéro (10 chiffres)', phMdpCur:'Mot de passe actuel', phMdpNew:'Nouveau mot de passe (6+ caractères)', phMdpNew2:'Confirmer le nouveau mot de passe',
+    okProfil:'Profil enregistré.', okSec:'Sécurité mise à jour.', errConfirm:'Les nouveaux mots de passe ne correspondent pas (6+ caractères).', errNeedCur:'Entre ton mot de passe actuel.',
+    errSecure:"Changement de numéro impossible : désactive « Secure email change » dans Supabase (Authentication > Providers > Email).", errPhoto:'Image invalide.',
+    notConfigured:"Cette page n'est pas reliée à Supabase : <b>impossible de créer un compte ou de se connecter</b> tant que l'URL du projet et la clé anon ne sont pas renseignées dans <code>index.html</code>.",
+    badPhone:'Numéro invalide : 10 chiffres exactement (ex. 034 12 345 67).', needName:'Entre ton nom.', exists:'Un compte existe déjà avec ce numéro.',
+    badLogin:'Numéro ou mot de passe incorrect.', existsOther:'Un compte existe déjà avec ce numéro (autre mot de passe ?). Passe par « Connexion ».', existsLogin:'Un compte existe déjà avec ce numéro. Touche « Connexion ».',
+    confirmEmail:'Dans Supabase : désactive « Confirm email » (Authentication > Providers > Email).', noProfile:'Profil introuvable.'
+  },
+  en: {
+    mesazy:'Messages', hiditra:'Log in', mamorona:'Sign up', morona:'Create account', createTitle:'Create account',
+    noAcc:"Don't have an account?", hasAcc:'Already have an account?',
+    phNom:'Your name', phTel:'Phone number (10 digits)', phMdp:'Password (6+ characters)', phRech:'Search members…', phMsg:'Write a message…',
+    envoyer:'Send', noMembers:'No other members yet.', startHint:'Tap a member above to start a chat.', noMsg:'No messages yet.',
+    reglages:'Settings', theme:'Theme', sombre:'Dark', clair:'Light', auto:'Auto', langue:'Language', deco:'Log out',
+    retour:'Back', chercher:'Search', groupe:'Group chat', groupeDesc:'Visible to all members', telecharger:'Save image', fermer:'Close',
+    profil:'Profile', changerPhoto:'Change photo', retirerPhoto:'Remove photo', enregistrer:'Save', securite:'Security',
+    phTelNew:'New number (10 digits)', phMdpCur:'Current password', phMdpNew:'New password (6+ characters)', phMdpNew2:'Confirm new password',
+    okProfil:'Profile saved.', okSec:'Security updated.', errConfirm:'New passwords do not match (6+ characters).', errNeedCur:'Enter your current password.',
+    errSecure:'Cannot change the number: turn off "Secure email change" in Supabase (Authentication > Providers > Email).', errPhoto:'Invalid image.',
+    notConfigured:'This page is not connected to Supabase, so <b>you cannot sign up or log in</b> until the project URL and anon key are set in <code>index.html</code>.',
+    badPhone:'Invalid number: exactly 10 digits (e.g. 034 12 345 67).', needName:'Enter your name.', exists:'An account already exists for this number.',
+    badLogin:'Wrong number or password.', existsOther:'An account already exists for this number (different password?). Use "Log in".', existsLogin:'An account already exists for this number. Tap "Log in".',
+    confirmEmail:'In Supabase: turn off "Confirm email" (Authentication > Providers > Email).', noProfile:'Profile not found.'
+  }
+};
+const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; };
+let lang = store('lang'); if (!D[lang]) lang = 'mg';
+let theme = store('theme'); if (!['dark', 'light', 'auto'].includes(theme)) theme = 'dark';
+const t = k => D[lang][k] ?? D.mg[k] ?? k;
+
+const $ = i => document.getElementById(i);
+const CONFIGURE = /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(SUPABASE_URL) && !/XXXXXXXX/.test(SUPABASE_URL) && SUPABASE_ANON_KEY.length > 40 && !/ILAY_ANON/.test(SUPABASE_ANON_KEY) && typeof supabase !== 'undefined';
+const sb = CONFIGURE ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+let moi = null, autre = null, reg = false, mode = 'login', canal = null;
+
+const fmt = n => n.replace(/^(\d{3})(\d{2})(\d{3})(\d{2})$/, '$1 $2 $3 $4');
+function couleur(n){let h=0;for(const c of n)h=(h*31+c.codePointAt(0))%360;return `hsl(${h} 55% 40%)`}
+const mesErr = m => /Invalid login/i.test(m) ? t('badLogin')
+  : /already registered|already been registered|duplicate|unique/i.test(m) ? t('exists') : m;
+
+function appliquer(){
+  document.documentElement.lang = lang;
+  document.documentElement.dataset.theme = theme;
+  for (const e of document.querySelectorAll('[data-i]')) e.textContent = t(e.dataset.i);
+  for (const e of document.querySelectorAll('[data-ih]')) e.innerHTML = t(e.dataset.ih);
+  for (const e of document.querySelectorAll('[data-ph]')) e.placeholder = t(e.dataset.ph);
+  for (const e of document.querySelectorAll('[data-al]')) e.setAttribute('aria-label', t(e.dataset.al));
+  for (const e of document.querySelectorAll('button[data-lang]')) e.classList.toggle('on', e.dataset.lang === lang);
+  for (const e of document.querySelectorAll('button[data-theme]')) e.classList.toggle('on', e.dataset.theme === theme);
+  formulaire();
+  afficher();
+}
+
+function formulaire(){
+  const r = mode === 'register';
+  $('nom').hidden = !r; $('nom').required = r;
+  $('go').textContent = r ? t('morona') : t('hiditra');
+  $('q').textContent = r ? t('hasAcc') : t('noAcc');
+  $('sw').textContent = r ? t('hiditra') : t('mamorona');
+  $('mdp').autocomplete = r ? 'new-password' : 'current-password';
+  $('err').textContent = '';
+  $('sbnote').hidden = CONFIGURE || typeof supabase === 'undefined';
+  if (typeof supabase === 'undefined') { $('err').textContent = "Tsy misy internet. Hamerina ho azy rehefa miverina ny tamba-jiro."; window.addEventListener('online', () => location.reload()); }
+  for (const id of ['go','sw','tel','mdp','nom']) $(id).disabled = !CONFIGURE;
+}
+
+const CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const tick = lu => { const k = document.createElement('span'); k.className = 'tk' + (lu ? ' lu' : ''); k.innerHTML = CHECK; return k; };
+let enLigne = new Set(), canalPresence = null;
+const noms = {}, photos = {};
+const GROUPE = { groupe: true, id: '__groupe__' };
+const vuG = () => parseInt(store('vusG') || '0', 10) || 0;
+function avatar(nom, px, id){
+  const w = document.createElement('span'); w.className = 'avw'; w.dataset.uid = id || '';
+  const a = document.createElement('span'); a.className = 'av'; a.style.cssText = `width:${px}px;height:${px}px;font-size:${px*0.42}px;background:${couleur(nom)}`;
+  a.textContent = [...nom][0].toUpperCase();
+  if (id && photos[id]) { a.classList.add('ph'); a.style.setProperty('--bg', 'url("' + photos[id] + '")'); a.textContent = ''; }
+  const p = document.createElement('span'); p.className = 'pt'; p.hidden = !(id && enLigne.has(id));
+  w.append(a, p); return w;
+}
+function majPoints(){
+  for (const w of document.querySelectorAll('.avw[data-uid]')) { const p = w.querySelector('.pt'); if (p) p.hidden = !enLigne.has(w.dataset.uid); }
+}
+function presence(){
+  if (canalPresence) sb.removeChannel(canalPresence);
+  const c = canalPresence = sb.channel('en-ligne', { config: { presence: { key: moi.id } } });
+  c.on('presence', { event: 'sync' }, () => { enLigne = new Set(Object.keys(c.presenceState())); majPoints(); })
+   .subscribe(async st => { if (st === 'SUBSCRIBED') await c.track({ at: Date.now() }); });
+}
+
+async function afficher(){
+  $('entree').hidden = !!moi;
+  $('reglages').hidden = !moi || !reg;
+  $('liste').hidden = !moi || !!autre || reg;
+  $('chat').hidden = !autre || reg;
+  $('retour').hidden = !(moi && (autre || reg));
+  const surListe = !!moi && !autre && !reg;
+  $('rbtn').hidden = !surListe; $('gear').hidden = !surListe;
+  $('avt').hidden = !autre || reg;
+  $('avt').textContent = ''; if (autre && !reg) $('avt').append(avatar(autre.groupe ? '👥' : autre.nom, 34, autre.id));
+  $('titre').textContent = !moi ? (mode === 'register' ? t('createTitle') : t('hiditra')) : reg ? t('reglages') : autre ? (autre.groupe ? t('groupe') : autre.nom) : t('mesazy');
+  if (moi && reg) profilRendre();
+  if (!moi || reg) return;
+  if (!autre) { await listeConv(); return; }
+  await chargerConv();
+}
+
+async function listeConv(){
+  const [pr, ms, gm] = await Promise.all([
+    sb.from('profiles').select('id,tel,nom,photo').neq('id', moi.id).order('nom'),
+    sb.from('messages').select('id,de,a,texte,lu').order('id', { ascending: false }).limit(500),
+    sb.from('groupe_messages').select('id,de,texte').order('id', { ascending: false }).limit(200)
+  ]);
+  const H = $('histoires'), C = $('convs'); H.textContent = ''; C.textContent = '';
+  if (pr.error) { C.textContent = pr.error.message; return; }
+  for (const p of pr.data) { noms[p.id] = p.nom; photos[p.id] = p.photo; }
+  const q = $('rech').value.trim().toLowerCase();
+  const membres = pr.data.filter(m => !q || m.nom.toLowerCase().includes(q) || m.tel.includes(q));
+  const dernier = {}, nouv = {};
+  for (const x of (ms.data || [])) {
+    const o = x.de === moi.id ? x.a : x.de;
+    if (!dernier[o]) dernier[o] = x;
+    if (x.de === o && !x.lu) nouv[o] = (nouv[o] || 0) + 1;
+  }
+  for (const m of membres) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'hist';
+    const s = document.createElement('span'); s.textContent = m.nom;
+    b.append(avatar(m.nom, 60, m.id), s); b.onclick = () => { autre = m; afficher(); }; H.append(b);
+  }
+  H.hidden = !membres.length;
+  if (!q || t('groupe').toLowerCase().includes(q)) {
+    const g = gm.data || [], dg = g[0], vg = vuG(), ng = g.filter(x => x.de !== moi.id && x.id > vg).length;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'conv' + (ng ? ' nouv' : '');
+    const tx = document.createElement('div'); tx.className = 'tx';
+    const nm = document.createElement('b'); nm.textContent = t('groupe');
+    const sm = document.createElement('small'); const i = document.createElement('i');
+    i.textContent = dg ? ((dg.de === moi.id ? '' : (noms[dg.de] || '') + ': ') + dg.texte) : t('groupeDesc'); sm.append(i);
+    if (ng) { const bd = document.createElement('span'); bd.className = 'badge'; bd.textContent = ng; sm.prepend(bd); }
+    tx.append(nm, sm); b.append(avatar('👥', 56, ''), tx); b.onclick = () => { autre = { ...GROUPE, nom: t('groupe') }; afficher(); }; C.append(b);
+  }
+  const avecMsg = membres.filter(m => dernier[m.id]).sort((x, y) => dernier[y.id].id - dernier[x.id].id);
+  for (const m of avecMsg) {
+    const d = dernier[m.id], n = nouv[m.id] || 0;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'conv' + (n ? ' nouv' : '');
+    const tx = document.createElement('div'); tx.className = 'tx';
+    const nm = document.createElement('b'); nm.textContent = m.nom;
+    const sm = document.createElement('small'); const i = document.createElement('i');
+    i.textContent = d.texte; sm.append(i);
+    if (d.de === moi.id) sm.prepend(tick(d.lu));
+    if (n) { const g = document.createElement('span'); g.className = 'badge'; g.textContent = n; sm.prepend(g); }
+    tx.append(nm, sm); b.append(avatar(m.nom, 56, m.id), tx); b.onclick = () => { autre = m; afficher(); }; C.append(b);
+  }
+  const note = k => { const p = document.createElement('p'); p.className = 'note'; p.style.padding = '14px'; p.textContent = t(k); C.append(p); };
+  if (!pr.data.length) note('noMembers');
+  else if (!avecMsg.length && !q) note('startHint');
+}
+
+async function chargerGroupe(){
+  const { data, error } = await sb.from('groupe_messages').select('id,de,texte').order('id').limit(300);
+  const fil = $('fil'); fil.textContent = '';
+  if (error) { fil.textContent = error.message; return; }
+  if (data.some(x => !noms[x.de])) { const r = await sb.from('profiles').select('id,nom,photo'); for (const p of (r.data || [])) { noms[p.id] = p.nom; photos[p.id] = p.photo; } }
+  for (const x of data) {
+    const d = document.createElement('div'); d.className = 'msg'; d.textContent = x.texte;
+    if (x.de === moi.id) { d.classList.add('moi'); fil.append(d); continue; }
+    const w = document.createElement('div'); w.className = 'gm';
+    const n = document.createElement('span'); n.className = 'exp'; n.textContent = noms[x.de] || '?';
+    w.append(n, d); fil.append(w);
+  }
+  if (!data.length) { const p = document.createElement('p'); p.className = 'note'; p.textContent = t('noMsg'); fil.append(p); }
+  else store('vusG', String(data[data.length - 1].id));
+  fil.scrollTop = fil.scrollHeight;
+}
+
+async function chargerConv(){
+  if (!moi || !autre) return;
+  if (autre.groupe) return chargerGroupe();
+  const a = autre.id, m = moi.id;
+  const { data, error } = await sb.from('messages').select('id,de,texte,lu')
+    .or(`and(de.eq.${m},a.eq.${a}),and(de.eq.${a},a.eq.${m})`).order('created_at');
+  const fil = $('fil'); fil.textContent = '';
+  if (error) { fil.textContent = error.message; return; }
+  for (const x of data) {
+    const d = document.createElement('div'); d.className = 'msg' + (x.de === m ? ' moi' : '');
+    d.textContent = x.texte;
+    if (x.de === m) { const l = document.createElement('div'); l.className = 'ligne'; l.append(d, tick(x.lu)); fil.append(l); }
+    else fil.append(d);
+  }
+  if (!data.length) { const p = document.createElement('p'); p.className = 'note'; p.textContent = t('noMsg'); fil.append(p); }
+  else if (data.some(x => x.de === a && !x.lu)) sb.from('messages').update({ lu: true }).eq('a', m).eq('de', a).eq('lu', false).then(() => {});
+  fil.scrollTop = fil.scrollHeight;
+}
+
+function notif(row, titre){ try { if (window.AndroidApp && moi && row && row.de !== moi.id) window.AndroidApp.notifier(titre, row.texte || ''); } catch (e) {} }
+function ecouter(){
+  if (canal) sb.removeChannel(canal);
+  canal = sb.channel('hafatra').on('postgres_changes',
+    { event: 'INSERT', schema: 'public', table: 'messages', filter: `a=eq.${moi.id}` },
+    p => { notif(p.new, noms[p.new.de] || 'Soya message'); if (reg) return; if (autre) { if (p.new.de === autre.id) chargerConv(); } else if (moi) listeConv(); })
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'groupe_messages' },
+    p => { notif(p.new, (noms[p.new.de] || '') + ' · ' + t('groupe')); if (reg) return; if (autre) { if (autre.groupe) chargerConv(); } else if (moi) listeConv(); })
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'messages', filter: `de=eq.${moi.id}` },
+    () => { if (reg) return; if (autre) chargerConv(); else if (moi) listeConv(); }).subscribe();
+}
+
+async function entrer(user){
+  const { data, error } = await sb.from('profiles').select('id,tel,nom,photo').eq('id', user.id).maybeSingle();
+  if (error || !data) { $('err').textContent = error ? error.message : t('noProfile'); await sb.auth.signOut(); return; }
+  moi = data; noms[data.id] = data.nom; photos[data.id] = data.photo; autre = null; reg = false; mode = 'login'; formulaire(); ecouter(); presence(); afficher();
+}
+
+$('tel').oninput = () => { $('tel').value = $('tel').value.replace(/\D/g, '').slice(0, 10); };
+$('sw').onclick = () => { mode = mode === 'login' ? 'register' : 'login'; formulaire(); afficher(); };
+
+$('login').onsubmit = async e => {
+  e.preventDefault();
+  if (!CONFIGURE) return;
+  const err = $('err'), tel = $('tel').value, mdp = $('mdp').value, email = tel + DOMAINE;
+  err.textContent = '';
+  if (!/^03[23478]\d{7}$/.test(tel)) { err.textContent = t('badPhone'); return; }
+  $('go').disabled = true;
+  try {
+    if (mode === 'register') {
+      const nom = $('nom').value.trim();
+      if (!nom) { err.textContent = t('needName'); return; }
+      let { data, error } = await sb.auth.signUp({ email, password: mdp });
+      if (error && /already registered|already been registered/i.test(error.message)) {
+        const r = await sb.auth.signInWithPassword({ email, password: mdp });
+        if (r.error) { err.textContent = t('existsOther'); return; }
+        const ex = await sb.from('profiles').select('id').eq('id', r.data.user.id).maybeSingle();
+        if (ex.data) { await sb.auth.signOut(); err.textContent = t('existsLogin'); return; }
+        data = r.data; error = null;
+      }
+      if (error) { err.textContent = mesErr(error.message); return; }
+      if (!data.session) { err.textContent = t('confirmEmail'); return; }
+      const { error: e2 } = await sb.from('profiles').insert({ id: data.user.id, tel, nom });
+      if (e2) { err.textContent = mesErr(e2.message); await sb.auth.signOut(); return; }
+      $('mdp').value = ''; $('tel').value = ''; $('nom').value = '';
+      await entrer(data.user);
+    } else {
+      const { data, error } = await sb.auth.signInWithPassword({ email, password: mdp });
+      if (error) { err.textContent = mesErr(error.message); return; }
+      $('mdp').value = ''; $('tel').value = '';
+      await entrer(data.user);
+    }
+  } finally { $('go').disabled = !CONFIGURE; }
+};
+
+$('envoi').onsubmit = async e => {
+  e.preventDefault();
+  const m = $('texte').value.trim(); if (!m || !autre) return;
+  $('texte').value = '';
+  const { error } = autre.groupe ? await sb.from('groupe_messages').insert({ texte: m }) : await sb.from('messages').insert({ a: autre.id, texte: m });
+  if (error) { $('texte').value = m; alert(error.message); return; }
+  chargerConv();
+};
+$('rbtn').onclick = () => { const r = $('rech'); r.hidden = !r.hidden; if (!r.hidden) r.focus(); else { r.value = ''; listeConv(); } };
+$('rech').oninput = () => listeConv();
+function profilRendre(){
+  const c = $('profAv'); c.textContent = ''; c.append(avatar(moi.nom, 72, moi.id));
+  $('nomEdit').value = moi.nom; $('telNew').placeholder = t('phTelNew') + ' · ' + fmt(moi.tel);
+}
+const msgOk = (id, k) => { const e = $(id); e.className = 'ok'; e.textContent = t(k); };
+const msgKo = (id, m) => { const e = $(id); e.className = 'ko'; e.textContent = m; };
+async function majProfil(champs){
+  const { error } = await sb.from('profiles').update(champs).eq('id', moi.id);
+  return error;
+}
+$('btnNom').onclick = async () => {
+  const n = $('nomEdit').value.trim();
+  if (!n) return msgKo('profMsg', t('needName'));
+  const er = await majProfil({ nom: n });
+  if (er) return msgKo('profMsg', er.message);
+  moi.nom = n; noms[moi.id] = n; profilRendre(); msgOk('profMsg', 'okProfil');
+};
+for (const d of document.querySelectorAll('details.tir')) d.addEventListener('toggle', () => { if (d.open) for (const o of document.querySelectorAll('details.tir[open]')) if (o !== d) o.open = false; });
+$('btnPhoto').onclick = () => $('photoIn').click();
+$('photoIn').onchange = async () => {
+  const f = $('photoIn').files[0]; $('photoIn').value = '';
+  if (!f) return;
+  try {
+    const bmp = await createImageBitmap(f), N = 512, c = document.createElement('canvas'); c.width = c.height = N;
+    const g = c.getContext('2d'), w = bmp.width, h = bmp.height;
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    // Fonina: ny sary mihitsy ihany, voaboribory amin'ny bika mivaingana
+    const m = Math.max(w, h) ? N / Math.max(w, h) : 1, cv = N / Math.min(w, h);
+    g.fillStyle = '#888'; g.fillRect(0, 0, N, N);
+    try { g.filter = 'blur(14px)'; g.drawImage(bmp, (N - w * cv) / 2, (N - h * cv) / 2, w * cv, h * cv); g.filter = 'none'; } catch (e) {}
+    g.drawImage(bmp, (N - w * m) / 2, (N - h * m) / 2, w * m, h * m); // sary manontolo, tsy voakapa
+    let url = c.toDataURL('image/jpeg', 0.85);
+    for (const q of [0.75, 0.65, 0.55, 0.45, 0.35, 0.25]) if (url.length > 58000) url = c.toDataURL('image/jpeg', q);
+    const er = await majProfil({ photo: url });
+    if (er) return msgKo('profMsg', er.message);
+    moi.photo = url; photos[moi.id] = url; profilRendre(); msgOk('profMsg', 'okProfil');
+  } catch (e) { msgKo('profMsg', t('errPhoto')); }
+};
+$('btnNoPhoto').onclick = async () => {
+  const er = await majProfil({ photo: null });
+  if (er) return msgKo('profMsg', er.message);
+  moi.photo = null; photos[moi.id] = null; profilRendre(); msgOk('profMsg', 'okProfil');
+};
+$('telNew').oninput = () => { $('telNew').value = $('telNew').value.replace(/\D/g, '').slice(0, 10); };
+$('btnSec').onclick = async () => {
+  const cur = $('mdpCur').value, nt = $('telNew').value, np = $('mdpNew').value, nc = $('mdpNew2').value;
+  const chTel = !!nt && nt !== moi.tel, chPw = !!np;
+  if (!chTel && !chPw) return;
+  if (chTel && !/^03[23478]\d{7}$/.test(nt)) return msgKo('secMsg', t('badPhone'));
+  if (chPw && (np.length < 6 || np !== nc)) return msgKo('secMsg', t('errConfirm'));
+  if (!cur) return msgKo('secMsg', t('errNeedCur'));
+  $('btnSec').disabled = true;
+  try {
+    const v = await sb.auth.signInWithPassword({ email: moi.tel + DOMAINE, password: cur });
+    if (v.error) return msgKo('secMsg', t('badLogin'));
+    if (chPw) {
+      const r = await sb.auth.updateUser({ password: np });
+      if (r.error) return msgKo('secMsg', r.error.message);
+    }
+    if (chTel) {
+      const r = await sb.auth.updateUser({ email: nt + DOMAINE });
+      if (r.error) return msgKo('secMsg', mesErr(r.error.message));
+      if (r.data.user.email !== nt + DOMAINE) return msgKo('secMsg', t('errSecure'));
+      const er = await majProfil({ tel: nt });
+      if (er) return msgKo('secMsg', mesErr(er.message));
+      moi.tel = nt;
+    }
+    for (const id of ['mdpCur', 'telNew', 'mdpNew', 'mdpNew2']) $(id).value = '';
+    profilRendre(); msgOk('secMsg', 'okSec');
+  } finally { $('btnSec').disabled = false; }
+};
+function voirPhoto(id, nom){
+  const p = photos[id]; if (!p) return;
+  $('visioImg').src = p; $('visioNom').textContent = nom;
+  const a = $('visioDl'); a.href = p; a.download = (nom.replace(/[^\p{L}\p{N}]+/gu, '_') || 'photo') + '.jpg';
+  $('visio').hidden = false;
+}
+$('avt').onclick = () => { if (autre && !autre.groupe) voirPhoto(autre.id, autre.nom); };
+$('profAv').onclick = () => voirPhoto(moi.id, moi.nom);
+$('visioX').onclick = () => { $('visio').hidden = true; };
+$('visio').onclick = e => { if (e.target === $('visio')) $('visio').hidden = true; };
+$('gear').onclick = () => { reg = true; afficher(); };
+window.retourAndroid = () => { if (moi && !$('retour').hidden) { $('retour').click(); return true; } return false; };
+$('retour').onclick = () => { if (reg) reg = false; else { autre = null; $('texte').value = ''; } afficher(); };
+$('sortir').onclick = async () => { if (sb) await sb.auth.signOut(); if (canal && sb) sb.removeChannel(canal); if (canalPresence && sb) sb.removeChannel(canalPresence); canalPresence = null; enLigne = new Set(); moi = autre = null; reg = false; mode = 'login'; formulaire(); afficher(); };
+for (const b of document.querySelectorAll('button[data-lang]')) b.onclick = () => { lang = b.dataset.lang; store('lang', lang); appliquer(); };
+for (const b of document.querySelectorAll('button[data-theme]')) b.onclick = () => { theme = b.dataset.theme; store('theme', theme); appliquer(); };
+
+appliquer();
+(async () => {
+  if (!CONFIGURE) return;
+  const { data } = await sb.auth.getSession();
+  if (data.session) await entrer(data.session.user);
+})();
+</script>
+</body>
+</html>

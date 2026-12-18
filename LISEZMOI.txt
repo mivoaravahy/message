@@ -1,0 +1,18 @@
+SOYA MESSAGE - tetikasa Android (WebView)
+
+FAMORONANA NY APK
+1) Apetraho ao amin'ny GitHub ny dossier rehetra (misy .github, app, build.gradle...).
+2) GitHub > Actions > "Build APK" (mandeha ho azy rehefa push; na "Run workflow").
+3) Rehefa vita: kitiho ilay run > Artifacts > Soya-message-APK > ampidino (zip misy "Soya message.apk").
+4) Esory ny zip, apetraho ao amin'ny findainao ny "Soya message.apk" (avelao ny "Hametraka avy amin'ny loharano tsy fantatra").
+
+FANOVANA
+- Ny pejy dia ao amin'ny app/src/main/assets/index.html : soloy io fichier io rehefa misy fanovana vaovao, dia push.
+- Android 6.0 (API 23) no ambany indrindra.
+
+HAFATRA / FAMPANDRENESANA
+- Ekeo ny fampandrenesana sy ny "tsy fanamafisana ny batterie" rehefa angatahina.
+- Mandeha rehefa misokatra na any ambadika ny app. Raha esorina amin'ny lisitry ny app vao nampiasaina (swipe), mijanona.
+
+SUPABASE
+- Ao amin'ny Database > Replication/Realtime: tsy maintsy alefa ny Realtime ho an'ny tabilao messages sy groupe_messages.
