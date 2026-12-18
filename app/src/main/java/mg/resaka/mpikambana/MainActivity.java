@@ -40,6 +40,7 @@ public class MainActivity extends Activity {
 
     private final java.util.HashMap<String, Integer> comptes = new java.util.HashMap<>();
 
+    private android.webkit.PermissionRequest demandeMedia;
     private volatile boolean sansVerrou = false;
     private boolean aVerrouiller = false;
     private android.os.CancellationSignal bioAnnul;
@@ -103,6 +104,25 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void biometrieStop() { runOnUiThread(() -> bioStop()); }
+
+        @SuppressWarnings("deprecation")
+        @JavascriptInterface
+        public void audioAppel(final boolean actif, final boolean hautParleur) {
+            runOnUiThread(() -> {
+                try {
+                    android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
+                    if (actif) {
+                        am.setMode(android.media.AudioManager.MODE_IN_COMMUNICATION);
+                        am.setSpeakerphoneOn(hautParleur);
+                        getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                    } else {
+                        am.setSpeakerphoneOn(false);
+                        am.setMode(android.media.AudioManager.MODE_NORMAL);
+                        getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                    }
+                } catch (Exception e) { }
+            });
+        }
 
         @JavascriptInterface
         public void notifier(String cle, String texte, String textePluriel) {
@@ -194,6 +214,29 @@ public class MainActivity extends Activity {
                 }
                 return true;
             }
+
+            @Override
+            public void onPermissionRequest(final android.webkit.PermissionRequest req) {
+                runOnUiThread(() -> {
+                    try {
+                        if (!"file".equals(req.getOrigin().getScheme())) { req.deny(); return; }
+                        java.util.ArrayList<String> besoin = new java.util.ArrayList<>();
+                        for (String r : req.getResources()) {
+                            if (android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r) && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) besoin.add(Manifest.permission.RECORD_AUDIO);
+                            if (android.webkit.PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(r) && checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) besoin.add(Manifest.permission.CAMERA);
+                        }
+                        if (besoin.isEmpty()) {
+                            req.grant(req.getResources());
+                        } else {
+                            if (demandeMedia != null) demandeMedia.deny();
+                            demandeMedia = req;
+                            requestPermissions(besoin.toArray(new String[0]), 8);
+                        }
+                    } catch (Exception e) {
+                        try { req.deny(); } catch (Exception x) { }
+                    }
+                });
+            }
         });
 
         web.addJavascriptInterface(new Pont(), "AndroidApp");
@@ -281,6 +324,22 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onPause() { super.onPause(); premierPlan = false; if (web != null) web.resumeTimers(); }
+    @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(code, perms, res);
+        if (code != 8 || demandeMedia == null) return;
+        android.webkit.PermissionRequest r = demandeMedia;
+        demandeMedia = null;
+        try {
+            java.util.ArrayList<String> ok = new java.util.ArrayList<>();
+            for (String x : r.getResources()) {
+                if (android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(x) && checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) ok.add(x);
+                if (android.webkit.PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(x) && checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) ok.add(x);
+            }
+            if (ok.isEmpty()) r.deny(); else r.grant(ok.toArray(new String[0]));
+        } catch (Exception e) { }
+    }
+
     @Override protected void onStop() {
         super.onStop();
         bioStop();
