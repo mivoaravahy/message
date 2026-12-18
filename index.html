@@ -160,7 +160,15 @@ $('login').onsubmit = async e => {
     if (mode === 'register') {
       const nom = $('nom').value.trim();
       if (!nom) { err.textContent = 'Soraty ny anaranao.'; return; }
-      const { data, error } = await sb.auth.signUp({ email, password: mdp });
+      let { data, error } = await sb.auth.signUp({ email, password: mdp });
+      if (error && /already registered|already been registered/i.test(error.message)) {
+        // Kaonty Auth efa misy (angamba tsy vita ny mombamomba tamin'ny andrana teo aloha): andramo hiditra
+        const r = await sb.auth.signInWithPassword({ email, password: mdp });
+        if (r.error) { err.textContent = 'Efa misy kaonty ity laharana ity (tenimiafina hafa angamba). Miova amin\'ny "Hiditra".'; return; }
+        const ex = await sb.from('profiles').select('id').eq('id', r.data.user.id).maybeSingle();
+        if (ex.data) { await sb.auth.signOut(); err.textContent = 'Efa misy kaonty ity laharana ity. Tsindrio "Hiditra".'; return; }
+        data = r.data; error = null;
+      }
       if (error) { err.textContent = mesErr(error.message); return; }
       if (!data.session) { err.textContent = 'Ao amin\'ny Supabase: vonoy ny "Confirm email" (Authentication > Providers > Email).'; return; }
       const { error: e2 } = await sb.from('profiles').insert({ id: data.user.id, tel, nom });
