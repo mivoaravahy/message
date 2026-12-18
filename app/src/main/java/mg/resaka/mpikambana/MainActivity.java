@@ -38,14 +38,32 @@ public class MainActivity extends Activity {
     private volatile boolean premierPlan = false;
     static final String CANAL_MSG = "messages";
 
+    private final java.util.HashMap<String, Integer> comptes = new java.util.HashMap<>();
+
     private class Pont {
         @JavascriptInterface
-        public void notifier(String titre, String texte) {
-            if (!premierPlan) afficherNotif(titre, texte);
+        public void notifier(String cle, String texte, String textePluriel) {
+            if (premierPlan) return;
+            int n;
+            synchronized (comptes) {
+                Integer c = comptes.get(cle);
+                n = (c == null ? 0 : c) + 1;
+                comptes.put(cle, n);
+            }
+            String t = n > 1 ? textePluriel.replace("{n}", String.valueOf(n)) : texte;
+            afficherNotif(cle, t);
         }
     }
 
-    private void afficherNotif(String titre, String texte) {
+    private void effacerNotifs() {
+        java.util.ArrayList<String> cles;
+        synchronized (comptes) { cles = new java.util.ArrayList<>(comptes.keySet()); comptes.clear(); }
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        for (String k : cles) nm.cancel(Math.abs(k.hashCode()));
+    }
+
+    private void afficherNotif(String cle, String texte) {
+        String titre = "Soya message";
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return;
         NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         Notification.Builder b;
@@ -66,7 +84,7 @@ public class MainActivity extends Activity {
                 .setContentIntent(pi)
                 .setAutoCancel(true)
                 .build();
-        nm.notify(Math.abs(titre.hashCode()), n);
+        nm.notify(Math.abs(cle.hashCode()), n);
     }
 
     @Override
@@ -78,6 +96,10 @@ public class MainActivity extends Activity {
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
+        s.setSupportZoom(false);
+        s.setBuiltInZoomControls(false);
+        s.setDisplayZoomControls(false);
+        s.setTextZoom(100);
         s.setAllowFileAccess(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
@@ -193,5 +215,5 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onPause() { super.onPause(); premierPlan = false; if (web != null) web.resumeTimers(); }
-    @Override protected void onResume() { super.onResume(); premierPlan = true; if (web != null) { web.onResume(); web.resumeTimers(); } }
+    @Override protected void onResume() { super.onResume(); premierPlan = true; effacerNotifs(); if (web != null) { web.onResume(); web.resumeTimers(); } }
 }
