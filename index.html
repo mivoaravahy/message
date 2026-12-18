@@ -9,11 +9,12 @@
 html[data-theme=light]{--fond:#fff;--carte:#fff;--texte:#050505;--gris:#65676b;--b:#f0f2f5;--er:#c62828;--page:#e4e6eb}
 @media (prefers-color-scheme:light){html[data-theme=auto]{--fond:#fff;--carte:#fff;--texte:#050505;--gris:#65676b;--b:#f0f2f5;--er:#c62828;--page:#e4e6eb}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--page);color:var(--texte);font:16px/1.4 system-ui,sans-serif}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{margin:0;position:fixed;inset:0;width:100%;background:var(--page);color:var(--texte);font:16px/1.4 system-ui,sans-serif}
 .app{max-width:520px;height:100vh;height:100dvh;margin:auto;display:flex;flex-direction:column;background:var(--carte)}
-.app{zoom:var(--z,1);height:calc(100vh / var(--z,1));height:calc(100dvh / var(--z,1))}
+.app{zoom:var(--z,1);height:calc(100vh / var(--z,1));height:calc(100dvh / var(--z,1));height:calc(var(--vh,100dvh) / var(--z,1));overflow:hidden}
 [hidden]{display:none!important}
-header{display:flex;align-items:center;gap:6px;padding:10px 14px}
+header{display:flex;align-items:center;gap:6px;padding:10px 14px;flex:none}
 header h1{flex:1;margin:0;font-size:26px;font-weight:700;display:flex;align-items:center;gap:10px;min-width:0}
 header h1 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 button{font:inherit;border:0;background:transparent;color:var(--texte);cursor:pointer}
@@ -68,7 +69,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .pt{position:absolute;right:0;bottom:0;width:30%;height:30%;min-width:10px;min-height:10px;background:#31c75a;border:2px solid var(--carte);border-radius:50%}
 .av{border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;flex:none}
 #rech{margin:0 14px 8px;flex:none}
-#liste{overflow-y:auto}
+#liste{overflow-y:auto;overscroll-behavior:contain}
 #histoires{display:flex;gap:16px;overflow-x:auto;padding:6px 14px 12px;flex:none;scrollbar-width:none}
 .hist{display:flex;flex-direction:column;align-items:center;gap:4px;width:68px;flex:none;font-size:13px;color:var(--gris)}
 .hist span{max-width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -80,7 +81,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .conv small i{font-style:normal;overflow:hidden;text-overflow:ellipsis}
 .conv.nouv b,.conv.nouv small{color:var(--texte);font-weight:700}
 .badge{background:var(--badge);color:#fff;border-radius:50%;min-width:20px;height:20px;font-size:12px;display:inline-grid;place-items:center;flex:none;padding:0 5px}
-#fil{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+#fil{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
 .msg{max-width:78%;padding:8px 13px;border-radius:18px;background:var(--b);align-self:flex-start;overflow-wrap:anywhere}
 .gm{align-self:flex-start;max-width:78%;display:flex;flex-direction:column;gap:2px}
 .gm .msg{max-width:none}
@@ -94,10 +95,24 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .conv .tk svg{width:9px;height:9px}
 .conv .tk.lu{background:#22c55e;border-color:#22c55e;color:#fff}
 .msg.moi{align-self:flex-end;background:var(--a);color:#fff}
-#envoi{padding:10px 12px;align-items:center}
+#envoi{padding:10px 12px;align-items:center;flex:none}
 .msg.img{padding:4px}
 .msg img{display:block;max-width:min(240px,100%);max-height:320px;border-radius:14px;cursor:pointer}
 #envoi .principal{height:40px}
+#verrou{position:fixed;inset:0;z-index:40;background:var(--carte);color:var(--texte);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px}
+#verrou h2{margin:0;font-size:19px;font-weight:600;text-align:center}
+.pts{display:flex;gap:16px;padding:4px}
+.pts i{width:16px;height:16px;border-radius:50%;border:2px solid var(--gris)}
+.pts i.on{background:var(--a);border-color:var(--a)}
+.pts.sec2{animation:sec .35s}
+@keyframes sec{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.pave{display:grid;grid-template-columns:repeat(3,72px);gap:14px;margin:6px 0}
+.pave button{height:72px;border-radius:50%;background:var(--b);font-size:26px;display:grid;place-items:center}
+.pave button:active{background:var(--a);color:#fff}
+.pave button.vide{background:transparent}
+.pave svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#verrouErr{text-align:center}
+#verrouAide{text-align:center;max-width:300px}
 </style>
 </head>
 <body>
@@ -141,6 +156,13 @@ button:disabled{opacity:.5;cursor:not-allowed}
       <input id="mdpCur" type="password" autocomplete="current-password" data-ph="phMdpCur">
       <button type="button" class="principal" id="btnSec" style="padding:10px" data-i="enregistrer"></button>
       <div id="secMsg" class="ok" role="status"></div></div></details>
+    <details class="tir" name="reglage"><summary><h2 data-i="codeTitre"></h2></summary><div class="bloc corps">
+      <p class="note" data-i="codeNote"></p>
+      <div id="codeEtat" class="note"></div>
+      <button type="button" class="sec" id="codeToggle"></button>
+      <button type="button" class="sec" id="codeChange" hidden></button>
+      <button type="button" class="sec" id="bioToggle" hidden></button>
+      <div id="codeMsg" class="ok" role="status"></div></div></details>
     <details class="tir" name="reglage"><summary><h2 data-i="theme"></h2></summary><div class="corps"><div class="seg">
       <button type="button" data-theme="dark" data-i="sombre"></button>
       <button type="button" data-theme="light" data-i="clair"></button>
@@ -166,6 +188,15 @@ button:disabled{opacity:.5;cursor:not-allowed}
     </form>
   </section>
 </main>
+<div id="verrou" hidden>
+  <h2 id="verrouTitre"></h2>
+  <div class="pts" id="verrouPts"><i></i><i></i><i></i><i></i></div>
+  <div id="verrouErr" class="ko" role="alert"></div>
+  <div class="pave" id="pave"></div>
+  <button type="button" class="lien" id="verrouAnnul" hidden></button>
+  <button type="button" class="lien" id="verrouOubli"></button>
+  <p id="verrouAide" class="note" hidden></p>
+</div>
 <div id="visio" hidden><img id="visioImg" alt=""><div id="visioNom"></div><div class="seg"><a id="visioDl" class="sec" data-i="telecharger"></a><button type="button" class="sec" id="visioX" data-i="fermer"></button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -186,7 +217,7 @@ const D = {
     retour:'Miverina', chercher:'Hikaroka', groupe:'Discu groupe', groupeDesc:"Hitan'ny mpikambana rehetra", telecharger:"Tehirizo ny sary", fermer:'Akatony',
     profil:'Mombamomba', changerPhoto:'Hanova sary', retirerPhoto:'Hanala ny sary', enregistrer:'Tehirizo', securite:'Fiarovana',
     phTelNew:'Laharana vaovao (10 isa)', phMdpCur:'Tenimiafina ankehitriny', phMdpNew:'Tenimiafina vaovao (6+ litera)', phMdpNew2:'Avereno ny tenimiafina vaovao',
-    okProfil:'Voatahiry ny mombamomba.', okSec:'Voatahiry ny fiarovana.', errConfirm:'Tsy mitovy ny tenimiafina vaovao (6+ litera).', errNeedCur:'Soraty ny tenimiafina ankehitriny.',
+    codeTitre:"Kaody fidirana", codeNote:"Angatahina isaky ny mamoha ny application. Voatahiry eto amin'ity findaina ity ihany.", codeOn:"Mavitrika ny kaody", codeOff:"Tsy mavitrika ny kaody", codeActiver:"Hampiasa kaody", codeChanger:"Hanova ny kaody", codeDesactiver:"Hanala ny kaody", codeSaisir:"Ampidiro ny kaodinao", codeNouveau:"Mifidiana kaody 4 isa", codeConfirm:"Ampidiro indray ny kaody", codeActuel:"Ampidiro ny kaody ankehitriny", codeMauvais:"Diso ny kaody", codeDiff:"Tsy mitovy ny kaody", codeOk:"Voatahiry ny kaody.", codeOffOk:"Nesorina ny kaody.", codeOublie:"Adino ny kaody?", codeOublieMsg:"Tsy mifandray amin'ny kaontinao ny kaody. Esory ny application dia apetraho indray, avy eo mamoròna kaody vaovao.", codeAttente:"Be loatra ny fanandramana. Andramo afaka {s} s.", codeAnnuler:"Foana", bioNom:"Rantsan-tanana", bioOn:"Hampiasa ny rantsan-tanana", bioOff:"Tsy hampiasa ny rantsan-tanana", bioTitre:"Soya message", bioAnnuler:"Hampiasa kaody", bioAsk:"Hampiasa ny rantsan-tanana hanokafana ny application koa ve?", bioOui:"Eny", okProfil:'Voatahiry ny mombamomba.', okSec:'Voatahiry ny fiarovana.', errConfirm:'Tsy mitovy ny tenimiafina vaovao (6+ litera).', errNeedCur:'Soraty ny tenimiafina ankehitriny.',
     errSecure:"Tsy nety nivadika ny laharana: vonoy ny « Secure email change » ao amin'ny Supabase (Authentication > Providers > Email).", errPhoto:'Sary tsy mety.',
     notConfigured:"Tsy mbola mifandray amin'ny Supabase ity pejy ity, ka <b>tsy afaka mamorona kaonty na miditra</b> mandra-pametrahana ny Project URL sy ny anon key ao amin'ny <code>index.html</code>.",
     badPhone:'Laharana tsy mety: 10 isa tsara (oh: 034 12 345 67).', needName:'Soraty ny anaranao.', exists:'Efa misy kaonty ity laharana ity.',
@@ -203,7 +234,7 @@ const D = {
     retour:'Retour', chercher:'Rechercher', groupe:'Discussion de groupe', groupeDesc:'Visible par tous les membres', telecharger:"Enregistrer l'image", fermer:'Fermer',
     profil:'Profil', changerPhoto:'Changer la photo', retirerPhoto:'Retirer la photo', enregistrer:'Enregistrer', securite:'Sécurité',
     phTelNew:'Nouveau numéro (10 chiffres)', phMdpCur:'Mot de passe actuel', phMdpNew:'Nouveau mot de passe (6+ caractères)', phMdpNew2:'Confirmer le nouveau mot de passe',
-    okProfil:'Profil enregistré.', okSec:'Sécurité mise à jour.', errConfirm:'Les nouveaux mots de passe ne correspondent pas (6+ caractères).', errNeedCur:'Entre ton mot de passe actuel.',
+    codeTitre:"Code d'accès", codeNote:"Demandé à chaque ouverture de l'application. Enregistré uniquement sur ce téléphone, jamais sur Supabase.", codeOn:"Code activé", codeOff:"Code désactivé", codeActiver:"Activer le code", codeChanger:"Changer le code", codeDesactiver:"Désactiver le code", codeSaisir:"Entre ton code", codeNouveau:"Choisis un code à 4 chiffres", codeConfirm:"Confirme le code", codeActuel:"Entre ton code actuel", codeMauvais:"Code incorrect", codeDiff:"Les codes ne correspondent pas", codeOk:"Code enregistré.", codeOffOk:"Code désactivé.", codeOublie:"Code oublié ?", codeOublieMsg:"Le code n'est pas lié à ton compte. Désinstalle puis réinstalle l'application, et crée un nouveau code.", codeAttente:"Trop d'essais. Réessaie dans {s} s.", codeAnnuler:"Annuler", bioNom:"Empreinte", bioOn:"Utiliser l'empreinte digitale", bioOff:"Ne plus utiliser l'empreinte", bioTitre:"Soya message", bioAnnuler:"Utiliser le code", bioAsk:"Utiliser aussi l'empreinte digitale pour ouvrir l'application ?", bioOui:"Oui", okProfil:'Profil enregistré.', okSec:'Sécurité mise à jour.', errConfirm:'Les nouveaux mots de passe ne correspondent pas (6+ caractères).', errNeedCur:'Entre ton mot de passe actuel.',
     errSecure:"Changement de numéro impossible : désactive « Secure email change » dans Supabase (Authentication > Providers > Email).", errPhoto:'Image invalide.',
     notConfigured:"Cette page n'est pas reliée à Supabase : <b>impossible de créer un compte ou de se connecter</b> tant que l'URL du projet et la clé anon ne sont pas renseignées dans <code>index.html</code>.",
     badPhone:'Numéro invalide : 10 chiffres exactement (ex. 034 12 345 67).', needName:'Entre ton nom.', exists:'Un compte existe déjà avec ce numéro.',
@@ -220,7 +251,7 @@ const D = {
     retour:'Back', chercher:'Search', groupe:'Group chat', groupeDesc:'Visible to all members', telecharger:'Save image', fermer:'Close',
     profil:'Profile', changerPhoto:'Change photo', retirerPhoto:'Remove photo', enregistrer:'Save', securite:'Security',
     phTelNew:'New number (10 digits)', phMdpCur:'Current password', phMdpNew:'New password (6+ characters)', phMdpNew2:'Confirm new password',
-    okProfil:'Profile saved.', okSec:'Security updated.', errConfirm:'New passwords do not match (6+ characters).', errNeedCur:'Enter your current password.',
+    codeTitre:"Access code", codeNote:"Asked every time the app is opened. Stored only on this phone, never on Supabase.", codeOn:"Code on", codeOff:"Code off", codeActiver:"Turn on code", codeChanger:"Change code", codeDesactiver:"Turn off code", codeSaisir:"Enter your code", codeNouveau:"Choose a 4-digit code", codeConfirm:"Confirm the code", codeActuel:"Enter your current code", codeMauvais:"Wrong code", codeDiff:"Codes do not match", codeOk:"Code saved.", codeOffOk:"Code turned off.", codeOublie:"Forgot code?", codeOublieMsg:"The code is not linked to your account. Uninstall and reinstall the app, then create a new code.", codeAttente:"Too many tries. Try again in {s}s.", codeAnnuler:"Cancel", bioNom:"Fingerprint", bioOn:"Use fingerprint", bioOff:"Stop using fingerprint", bioTitre:"Soya message", bioAnnuler:"Use code", bioAsk:"Also use your fingerprint to open the app?", bioOui:"Yes", okProfil:'Profile saved.', okSec:'Security updated.', errConfirm:'New passwords do not match (6+ characters).', errNeedCur:'Enter your current password.',
     errSecure:'Cannot change the number: turn off "Secure email change" in Supabase (Authentication > Providers > Email).', errPhoto:'Invalid image.',
     notConfigured:'This page is not connected to Supabase, so <b>you cannot sign up or log in</b> until the project URL and anon key are set in <code>index.html</code>.',
     badPhone:'Invalid number: exactly 10 digits (e.g. 034 12 345 67).', needName:'Enter your name.', exists:'An account already exists for this number.',
@@ -257,6 +288,7 @@ function appliquer(){
   for (const e of document.querySelectorAll('button[data-theme]')) e.classList.toggle('on', e.dataset.theme === theme);
   for (const e of document.querySelectorAll('button[data-taille]')) e.classList.toggle('on', e.dataset.taille === taille);
   formulaire();
+  codeRendre();
   afficher();
 }
 
@@ -614,13 +646,154 @@ $('avt').onclick = () => { if (autre && !autre.groupe) voirPhoto(autre.id, autre
 $('profAv').onclick = () => voirPhoto(moi.id, moi.nom);
 $('visioX').onclick = () => { $('visio').hidden = true; };
 $('visio').onclick = e => { if (e.target === $('visio')) $('visio').hidden = true; };
-$('gear').onclick = () => { reg = true; afficher(); };
-window.retourAndroid = () => { if (moi && !$('retour').hidden) { $('retour').click(); return true; } return false; };
+$('gear').onclick = () => { reg = true; $('codeMsg').textContent = ''; codeRendre(); afficher(); };
+window.retourAndroid = () => { if (verrouille) return false; if (pinMode && pinMode !== 'ouvrir') { bioPour = null; fermerPave(); return true; } if (moi && !$('retour').hidden) { $('retour').click(); return true; } return false; };
 $('retour').onclick = () => { if (reg) reg = false; else { autre = null; $('texte').value = ''; } afficher(); };
 $('sortir').onclick = async () => { if (sb) await sb.auth.signOut(); if (canal && sb) sb.removeChannel(canal); if (canalPresence && sb) sb.removeChannel(canalPresence); canalPresence = null; enLigne = new Set(); moi = autre = null; reg = false; mode = 'login'; formulaire(); afficher(); };
 for (const b of document.querySelectorAll('button[data-lang]')) b.onclick = () => { lang = b.dataset.lang; store('lang', lang); appliquer(); };
 for (const b of document.querySelectorAll('button[data-taille]')) b.onclick = () => { taille = b.dataset.taille; store('taille', taille); appliquer(); };
 for (const b of document.querySelectorAll('button[data-theme]')) b.onclick = () => { theme = b.dataset.theme; store('theme', theme); appliquer(); };
+
+// === CODE D'ACCES : local uniquement (localStorage), jamais envoyé à Supabase ===
+// Réinstaller l'application efface ce code : il faut alors en créer un nouveau.
+function sha256(str){
+  const K = [], H0 = [];
+  let np = 0;
+  for (let n = 2; np < 64; n++) { let ok = true; for (let d = 2; d * d <= n; d++) if (n % d === 0) { ok = false; break; } if (!ok) continue;
+    if (np < 8) H0.push((Math.pow(n, 1 / 2) % 1) * 4294967296 | 0); K.push((Math.pow(n, 1 / 3) % 1) * 4294967296 | 0); np++; }
+  const by = new TextEncoder().encode(str), l = by.length, n = ((l + 9 + 63) >> 6) << 4, w = new Uint32Array(n), x = new Uint32Array(64);
+  for (let i = 0; i < l; i++) w[i >> 2] |= by[i] << (24 - (i & 3) * 8);
+  w[l >> 2] |= 0x80 << (24 - (l & 3) * 8); w[n - 1] = l * 8;
+  let H = H0.slice();
+  for (let o = 0; o < n; o += 16) {
+    for (let i = 0; i < 16; i++) x[i] = w[o + i];
+    for (let i = 16; i < 64; i++) { const a = x[i - 15], c = x[i - 2];
+      x[i] = (x[i - 16] + (((a >>> 7) | (a << 25)) ^ ((a >>> 18) | (a << 14)) ^ (a >>> 3)) + x[i - 7] + (((c >>> 17) | (c << 15)) ^ ((c >>> 19) | (c << 13)) ^ (c >>> 10))) | 0; }
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      const t1 = (h + (((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7))) + ((e & f) ^ (~e & g)) + K[i] + x[i]) | 0;
+      const t2 = ((((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10))) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0; }
+    H = [H[0] + a | 0, H[1] + b | 0, H[2] + c | 0, H[3] + d | 0, H[4] + e | 0, H[5] + f | 0, H[6] + g | 0, H[7] + h | 0];
+  }
+  return H.map(v => (v >>> 0).toString(16).padStart(8, '0')).join('');
+}
+const hachage = (sel, pin) => { let h = sel + pin; for (let i = 0; i < 2000; i++) h = sha256(h + sel); return h; };
+const selAlea = () => { try { return Array.from(crypto.getRandomValues(new Uint8Array(16)), v => v.toString(16).padStart(2, '0')).join(''); } catch (e) { return String(Math.random()).slice(2) + Date.now(); } };
+const codeActif = () => !!store('pin');
+const bioDispo = () => { try { return !!(window.AndroidApp && window.AndroidApp.biometrieDispo && window.AndroidApp.biometrieDispo()); } catch (e) { return false; } };
+const bioActif = () => store('bio') === '1' && bioDispo();
+const ICON_FP = '<svg viewBox="0 0 24 24"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>';
+const ICON_BACK = '<svg viewBox="0 0 24 24"><path d="M21 5H9l-6 7 6 7h12z"/><path d="M12 9l5 6M17 9l-5 6"/></svg>';
+let verrouille = false, pinMode = null, pinSaisie = '', pinTmp = '', pinApres = null, bioPour = null;
+
+function titrePave(){ $('verrouTitre').textContent = t({ ouvrir: 'codeSaisir', creer: 'codeNouveau', confirmer: 'codeConfirm', verifier: 'codeActuel' }[pinMode]); }
+function pointsPave(){ [...$('verrouPts').children].forEach((e, i) => e.classList.toggle('on', i < pinSaisie.length)); }
+function ouvrirPave(mode, apres){
+  pinMode = mode; pinApres = apres || null; pinSaisie = ''; pinTmp = mode === 'creer' ? '' : pinTmp;
+  try { document.activeElement && document.activeElement.blur(); } catch (e) {}
+  $('verrouErr').textContent = ''; $('verrouAide').hidden = true;
+  $('verrouAnnul').hidden = mode === 'ouvrir'; $('verrouOubli').hidden = mode !== 'ouvrir';
+  $('paveBio').style.visibility = (mode === 'ouvrir' && bioActif()) ? 'visible' : 'hidden';
+  titrePave(); pointsPave(); $('verrou').hidden = false;
+}
+function fermerPave(){ $('verrou').hidden = true; pinMode = null; pinSaisie = ''; pinTmp = ''; pinApres = null; }
+function verrouiller(){
+  if (!codeActif() || verrouille) return;
+  verrouille = true; $('visio').hidden = true; ouvrirPave('ouvrir');
+}
+function deverrouiller(){
+  verrouille = false; fermerPave();
+  try { window.AndroidApp && window.AndroidApp.biometrieStop && window.AndroidApp.biometrieStop(); } catch (e) {}
+}
+function lancerBio(force){
+  if (!force && !bioActif()) return;
+  try { window.AndroidApp.biometrie(t('bioTitre'), t('bioAnnuler')); } catch (e) {}
+}
+window.verrouiller = verrouiller;
+window.bioRes = ok => {
+  if (!ok) { bioPour = null; return; }
+  if (bioPour) { const f = bioPour; bioPour = null; f(); return; }
+  if (verrouille && pinMode === 'ouvrir') deverrouiller();
+};
+window.auReveil = l => { if (l) verrouiller(); if (verrouille && pinMode === 'ouvrir') lancerBio(); };
+
+function echec(cle){
+  const pts = $('verrouPts'); pts.classList.remove('sec2'); void pts.offsetWidth; pts.classList.add('sec2');
+  $('verrouErr').textContent = t(cle); pinSaisie = ''; pointsPave();
+}
+function valider(){
+  const pin = pinSaisie, stock = store('pin') || '';
+  if (pinMode === 'ouvrir' || pinMode === 'verifier') {
+    const reste = Math.ceil(((parseInt(store('verrouFin') || '0', 10) || 0) - Date.now()) / 1000);
+    if (reste > 0) { echec('codeMauvais'); $('verrouErr').textContent = t('codeAttente').replace('{s}', reste); return; }
+    const [sel, h] = stock.split(':');
+    if (hachage(sel, pin) === h) {
+      store('echecs', '0');
+      if (pinMode === 'ouvrir') deverrouiller(); else { const f = pinApres; fermerPave(); if (f) f(); }
+      return;
+    }
+    const n = (parseInt(store('echecs') || '0', 10) || 0) + 1; store('echecs', String(n));
+    if (n % 5 === 0) { const sec = Math.min(30 * Math.pow(2, n / 5 - 1), 3600); store('verrouFin', String(Date.now() + sec * 1000)); echec('codeMauvais'); $('verrouErr').textContent = t('codeAttente').replace('{s}', sec); }
+    else echec('codeMauvais');
+  } else if (pinMode === 'creer') {
+    pinTmp = pin; pinMode = 'confirmer'; pinSaisie = ''; $('verrouErr').textContent = ''; titrePave(); pointsPave();
+  } else if (pinMode === 'confirmer') {
+    if (pin !== pinTmp) { pinMode = 'creer'; pinTmp = ''; titrePave(); echec('codeDiff'); return; }
+    const sel = selAlea(); store('pin', sel + ':' + hachage(sel, pin)); store('echecs', '0');
+    fermerPave(); codeRendre(); msgOk('codeMsg', 'codeOk');
+    if (bioDispo() && !bioActif()) dialogue(t('bioAsk'), t('bioOui'), t('tsia')).then(v => { if (v) { bioPour = () => { store('bio', '1'); codeRendre(); }; lancerBio(true); } });
+  }
+}
+function chiffre(d){ if (pinSaisie.length >= 4) return; pinSaisie += d; $('verrouErr').textContent = ''; pointsPave(); if (pinSaisie.length === 4) setTimeout(valider, 120); }
+function effacerChiffre(){ pinSaisie = pinSaisie.slice(0, -1); pointsPave(); }
+for (const k of ['1','2','3','4','5','6','7','8','9','bio','0','eff']) {
+  const b = document.createElement('button'); b.type = 'button';
+  if (k === 'bio') { b.id = 'paveBio'; b.className = 'vide'; b.innerHTML = ICON_FP; b.style.visibility = 'hidden'; b.onclick = () => lancerBio(); }
+  else if (k === 'eff') { b.innerHTML = ICON_BACK; b.onclick = effacerChiffre; }
+  else { b.textContent = k; b.onclick = () => chiffre(k); }
+  $('pave').append(b);
+}
+$('verrouAnnul').onclick = () => { bioPour = null; fermerPave(); };
+$('verrouOubli').onclick = () => { $('verrouAide').hidden = !$('verrouAide').hidden; };
+
+function codeRendre(){
+  const a = codeActif(), b = a && bioDispo(), bo = b && store('bio') === '1';
+  $('codeEtat').textContent = (a ? t('codeOn') : t('codeOff')) + (bo ? ' · ' + t('bioNom') : '');
+  $('codeToggle').textContent = a ? t('codeDesactiver') : t('codeActiver');
+  $('codeChange').textContent = t('codeChanger'); $('codeChange').hidden = !a;
+  $('bioToggle').textContent = bo ? t('bioOff') : t('bioOn'); $('bioToggle').hidden = !b;
+  $('verrouAnnul').textContent = t('codeAnnuler'); $('verrouOubli').textContent = t('codeOublie'); $('verrouAide').textContent = t('codeOublieMsg');
+  if (pinMode) titrePave();
+}
+$('codeToggle').onclick = () => {
+  $('codeMsg').textContent = '';
+  if (!codeActif()) ouvrirPave('creer');
+  else ouvrirPave('verifier', () => { store('pin', ''); store('bio', ''); store('echecs', '0'); store('verrouFin', '0'); codeRendre(); msgOk('codeMsg', 'codeOffOk'); });
+};
+$('codeChange').onclick = () => { $('codeMsg').textContent = ''; ouvrirPave('verifier', () => ouvrirPave('creer')); };
+$('bioToggle').onclick = () => {
+  $('codeMsg').textContent = '';
+  if (store('bio') === '1') { store('bio', ''); codeRendre(); }
+  else { bioPour = () => { store('bio', '1'); codeRendre(); }; lancerBio(true); }
+};
+// Au démarrage : si un code existe, l'application est verrouillée tout de suite
+if (codeActif()) { verrouille = true; ouvrirPave('ouvrir'); setTimeout(() => lancerBio(), 400); }
+
+
+// Hauteur réelle visible (gère le clavier sur tous les téléphones) : l'en-tête et la barre d'envoi ne bougent pas
+function ajusterHauteur(){
+  const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+  document.documentElement.style.setProperty('--vh', Math.round(h) + 'px');
+  window.scrollTo(0, 0); document.body.scrollTop = 0; document.documentElement.scrollTop = 0;
+  const f = $('fil'); if (f && !$('chat').hidden && document.activeElement === $('texte')) f.scrollTop = f.scrollHeight;
+}
+window.addEventListener('resize', ajusterHauteur);
+window.addEventListener('scroll', () => window.scrollTo(0, 0));
+if (window.visualViewport) { window.visualViewport.addEventListener('resize', ajusterHauteur); window.visualViewport.addEventListener('scroll', ajusterHauteur); }
+document.addEventListener('focusin', () => setTimeout(ajusterHauteur, 150));
+document.addEventListener('focusout', () => setTimeout(ajusterHauteur, 150));
+ajusterHauteur();
 
 appliquer();
 (async () => {
