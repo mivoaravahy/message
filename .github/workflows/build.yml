@@ -5,6 +5,9 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -26,7 +29,17 @@ jobs:
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon
 
+      - name: Renommer l'APK
+        run: cp "app/build/outputs/apk/debug/Soya message.apk" Soya-message.apk
+
       - uses: actions/upload-artifact@v4
         with:
           name: Soya-message-APK
-          path: "app/build/outputs/apk/debug/Soya message.apk"
+          path: Soya-message.apk
+
+      - name: Publier la Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Soya message (dernière version)
+          files: Soya-message.apk
